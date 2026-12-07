@@ -26,6 +26,7 @@
   }
 
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  [hidden]{display:none !important;}
   html,body{margin:0;padding:0;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
@@ -93,6 +94,7 @@
     content:"";position:absolute;width:150px;height:150px;border-radius:50%;
     background:rgba(255,255,255,.07);right:34px;bottom:-96px;pointer-events:none;
   }
+  .hero.debt{background:linear-gradient(135deg,#E27340 0%,#C04A21 55%,#A63C17 100%);box-shadow:0 20px 42px -20px rgba(160,55,20,.6);}
   .hero-head{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
   .hero-head > span{font-size:12.5px;letter-spacing:1px;color:rgba(255,255,255,.85);font-weight:500;}
   .topup-btn{
@@ -260,8 +262,39 @@
 
   /* ===== 页脚 ===== */
   .foot{padding:6px 8px 4px;text-align:center;font-size:11px;color:var(--ink3);line-height:1.9;}
-  .foot .links{display:flex;justify-content:center;gap:18px;margin-top:6px;}
+  .foot .links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 15px;margin-top:6px;}
   .foot button{font-size:11.5px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;}
+
+  /* ===== 演示条 ===== */
+  .demo-bar{
+    display:flex;align-items:center;gap:9px;margin-bottom:13px;
+    background:#FFF4E7;border:1px solid rgba(232,100,31,.2);border-radius:14px;
+    padding:8px 12px;font-size:11.5px;color:#A0632C;
+  }
+  .demo-bar .tag{
+    background:var(--brand);color:#fff;font-size:9px;font-weight:800;
+    letter-spacing:.6px;padding:2px 6px;border-radius:5px;flex:0 0 auto;
+  }
+  .demo-bar .sp{flex:1;}
+  .demo-bar button{font-size:11.5px;font-weight:700;color:var(--brand);}
+  .demo-bar a{font-size:11.5px;color:#A0632C;text-decoration:underline;text-underline-offset:3px;}
+
+  /* ===== 设置 ===== */
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0 14px;}
+  .set-txt{display:flex;flex-direction:column;gap:5px;}
+  .set-txt b{font-size:14.5px;font-weight:700;}
+  .set-txt span{font-size:11.5px;color:var(--ink3);line-height:1.65;}
+  .switch{
+    position:relative;flex:0 0 46px;width:46px;height:27px;border-radius:999px;
+    background:#E8DFD3;transition:background .2s;
+  }
+  .switch i{
+    position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 5px rgba(60,35,15,.18);transition:left .2s;
+  }
+  .switch.on{background:var(--brand);}
+  .switch.on i{left:22px;}
+  .set-note{font-size:11px;color:var(--ink3);line-height:1.7;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;}
 
   /* ===== Toast ===== */
   #toast{
@@ -363,6 +396,8 @@
   .sync-pill.busy i{background:var(--brand);animation:pulse 1.4s infinite;}
   .sync-pill.err{color:#C24A2C;background:#FDF1ED;border-color:rgba(210,70,40,.2);}
   .sync-pill.err i{background:#D9532F;}
+  .sync-pill.demo{color:#A0632C;background:#FFF4E7;border-color:rgba(232,100,31,.2);}
+  .sync-pill.demo i{background:#E8641F;}
 
   /* ===== 登录页 ===== */
   .gate{
@@ -423,12 +458,21 @@
 <body>
 <div class="app">
 
+  <!-- ===== 演示提示 ===== -->
+  <div class="demo-bar" id="demoBar" hidden>
+    <span class="tag">DEMO</span>
+    <span>演示数据 · 可随意试用</span>
+    <span class="sp"></span>
+    <button id="demoReset">重置</button>
+    <a href="./index.html">正式版</a>
+  </div>
+
   <!-- ===== 顶部 ===== -->
   <header class="top">
     <div class="top-main">
       <div class="brand"><i></i><span>DORM DRYER</span></div>
       <h1>烘干计时</h1>
-      <p>0.5 元 / 度 · 1000W · 1 小时约 0.5 元</p>
+      <p id="tagline">0.5 元 / 度 · 1000W · 1 小时约 0.5 元</p>
     </div>
     <button class="sync-pill" id="syncPill" aria-label="账号与同步">
       <i></i><span id="syncText">本机</span>
@@ -436,13 +480,17 @@
   </header>
 
   <!-- ===== 余额 ===== -->
-  <section class="hero">
+  <section class="hero" id="hero">
     <div class="hero-head">
-      <span>当前电费余额</span>
+      <span id="balLabel">当前电费余额</span>
       <button class="topup-btn" id="topupBtn"><span>＋</span><span>充值</span></button>
     </div>
-    <div class="bal"><span class="cur">¥</span><span class="num" id="balance">0.00</span></div>
-    <div class="bal-foot">约可烘干 <b id="canHours">0.0</b> 小时 · 已累计 <b id="totalHours">0 分钟</b></div>
+    <div class="bal"><span class="cur" id="balCur">¥</span><span class="num" id="balance">0.00</span></div>
+    <div class="bal-foot">
+      <span id="footNormal">约可烘干 <b id="canHours">0.0</b> 小时 · </span>
+      <span id="footDebt" hidden>充值后自动抵扣 · </span>
+      <span>已累计 <b id="totalHours">0 分钟</b></span>
+    </div>
   </section>
 
   <!-- ===== 开始 ===== -->
@@ -515,6 +563,7 @@
   <footer class="foot">
     <div>电费 0.5 元/度 · 烘干机 1000W · 记录同步到私有 Gist</div>
     <div class="links">
+      <button id="settingsBtn">设置</button>
       <button id="exportBtn">导出备份</button>
       <button id="importBtn">导入备份</button>
       <button id="resetBtn">清空数据</button>
@@ -547,8 +596,9 @@
   'use strict';
 
   /* ================= 基础配置 ================= */
+  var DEMO = /[?&]demo=1/.test(location.search);
   var RATE = 0.5;                 // 元/小时：1000W 机器 × 0.5 元/度
-  var KEY = 'dryer-tracker-v1';
+  var KEY = DEMO ? 'dryer-demo-v1' : 'dryer-tracker-v1';
   var TOKEN_KEY = 'dryer-token-v1';
   var GIST_KEY = 'dryer-gist-v1';
   var SKIP_KEY = 'dryer-skip';
@@ -564,6 +614,7 @@
     customDur: [],    // 自定义时长（分钟）
     selected: 60,     // 当前选择（分钟）
     deleted: {},      // {记录id: 删除时间}，用于多设备同步时同步删除
+    credit: true,     // 是否允许赊账
     updatedAt: 0
   };
 
@@ -592,6 +643,7 @@
       state.customDur = Array.isArray(s.customDur) ? s.customDur.filter(function(m){ return typeof m === 'number' && m > 0; }) : [];
       state.selected = typeof s.selected === 'number' && s.selected > 0 ? s.selected : 60;
       state.deleted = (s.deleted && typeof s.deleted === 'object') ? s.deleted : {};
+      state.credit = (typeof s.credit === 'boolean') ? s.credit : true;
       state.updatedAt = typeof s.updatedAt === 'number' ? s.updatedAt : 0;
     }catch(e){ console.warn('读取本地数据失败', e); }
   }
@@ -607,7 +659,7 @@
   function save(){
     state.updatedAt = Date.now();
     writeLocal();
-    if(token){
+    if(!DEMO && token){
       dirty = true;
       scheduleSync();
     }
@@ -640,7 +692,8 @@
       records: state.records,
       deleted: state.deleted || {},
       customDur: state.customDur,
-      selected: state.selected
+      selected: state.selected,
+      credit: state.credit
     };
   }
 
@@ -680,8 +733,9 @@
     var cd = {};
     (state.customDur || []).concat(data.customDur || []).forEach(function(m){ if(m > 0) cd[m] = 1; });
     state.customDur = Object.keys(cd).map(Number).sort(function(a, b){ return a - b; });
-    if((data.updatedAt || 0) > (state.updatedAt || 0) && data.selected > 0){
-      state.selected = data.selected;
+    if((data.updatedAt || 0) > (state.updatedAt || 0)){
+      if(data.selected > 0) state.selected = data.selected;
+      if(typeof data.credit === 'boolean') state.credit = data.credit;
     }
 
     return before !== JSON.stringify(state.records);
@@ -816,8 +870,8 @@
     var pill = $('#syncPill');
     var txt = $('#syncText');
     if(!pill || !txt) return;
-    pill.className = 'sync-pill' + (mode === 'ok' ? ' ok' : mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : '');
-    txt.textContent = mode === 'ok' ? '已同步' : mode === 'busy' ? '同步中' : mode === 'err' ? '同步失败' : '本机';
+    pill.className = 'sync-pill' + (mode === 'ok' ? ' ok' : mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : mode === 'demo' ? ' demo' : '');
+    txt.textContent = mode === 'ok' ? '已同步' : mode === 'busy' ? '同步中' : mode === 'err' ? '同步失败' : mode === 'demo' ? '演示' : '本机';
   }
 
   function safeRender(){
@@ -917,6 +971,11 @@
   }
 
   function initAuth(){
+    if(DEMO){
+      hideGate();
+      setSync('demo');
+      return;
+    }
     token = localStorage.getItem(TOKEN_KEY) || '';
     gistId = localStorage.getItem(GIST_KEY) || '';
     if(token){
@@ -939,7 +998,7 @@
   }
   function round2(n){ return Math.round(n * 100) / 100; }
   function costOf(min){ return round2(min / 60 * RATE); }
-  function money(n){ return '¥' + round2(n).toFixed(2); }
+  function money(n){ n = round2(n); return (n < 0 ? '−¥' : '¥') + Math.abs(n).toFixed(2); }
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   function clock(ts){
     var d = new Date(ts);
@@ -1002,7 +1061,13 @@
   /* ================= 渲染：余额 ================= */
   function renderBalance(){
     var bal = balance();
-    $('#balance').textContent = bal.toFixed(2);
+    var debt = bal < -0.001;
+    $('#hero').classList.toggle('debt', debt);
+    $('#balLabel').textContent = debt ? ('已欠费' + (state.credit ? ' · 可继续赊账' : '')) : '当前电费余额';
+    $('#balCur').textContent = debt ? '−¥' : '¥';
+    $('#balance').textContent = Math.abs(bal).toFixed(2);
+    $('#footNormal').hidden = debt;
+    $('#footDebt').hidden = !debt;
     $('#canHours').textContent = (Math.max(0, bal) / RATE).toFixed(1);
     var t = totalMinutes();
     $('#totalHours').textContent = t >= 60 ? (Math.round(t / 6) / 10) + ' 小时' : Math.round(t) + ' 分钟';
@@ -1047,16 +1112,19 @@
     var cost = costOf(state.selected);
     var bal = balance();
     var btn = $('#startBtn');
-    if(bal + 0.001 < cost){
+    var short = (bal + 0.001 < cost);
+    if(short && !state.credit){
       btn.classList.add('warn');
       $('#startMain').textContent = '余额不足 · 去充值';
       $('#startPrice').textContent = '还差 ' + money(cost - bal);
-      $('#startTip').textContent = '本次需要 ' + money(cost) + '，充值后即可开始';
+      $('#startTip').textContent = '充值 ' + money(cost - bal) + ' 后即可开始';
     }else{
       btn.classList.remove('warn');
       $('#startMain').textContent = '开始烘干 ' + fmtDur(state.selected);
       $('#startPrice').textContent = money(cost);
-      $('#startTip').textContent = '开始后立即扣费，提前结束按实际用时结算';
+      $('#startTip').textContent = short
+        ? '余额不足，将新增欠费 ' + money(cost - Math.max(0, bal))
+        : '开始后立即扣费，提前结束按实际用时结算';
     }
   }
 
@@ -1225,7 +1293,7 @@
   function startDry(minutes){
     if(activeRec()) return;
     var cost = costOf(minutes);
-    if(balance() + 0.001 < cost){
+    if(balance() + 0.001 < cost && !state.credit){
       openTopupSheet(Math.max(1, Math.ceil(cost - balance())));
       return;
     }
@@ -1293,7 +1361,7 @@
     if(rec.status === 'running'){ toast('烘干进行中，请先结束后再删除'); return; }
 
     var after = round2(balance() - (rec.type === 'topup' ? rec.amount : -rec.cost));
-    if(after < -0.001){
+    if(after < -0.001 && !state.credit){
       toast('删除后余额会变成负数，已取消');
       return;
     }
@@ -1427,17 +1495,21 @@
     });
     html += '</div>' +
       '<div class="field"><span class="yen">¥</span><input id="amtInput" type="number" inputmode="decimal" min="0.01" step="1" value="' + init + '"><span class="unit">元</span></div>' +
-      '<div class="preview"><span>充值后可烘干约</span><b id="amtHours">10.0 小时</b></div>' +
+      '<div class="preview"><span id="amtPreviewLabel">充值后可烘干约</span><b id="amtHours">10.0 小时</b></div>' +
       '<button class="primary" id="amtOk"><span>确认充值</span></button>';
 
     openSheet(html, function(root){
       var input = root.querySelector('#amtInput');
       var hoursEl = root.querySelector('#amtHours');
+      var labelEl = root.querySelector('#amtPreviewLabel');
       var opts = root.querySelectorAll('.amt-opt');
+      var debt = balance() < 0 ? -balance() : 0;
+      if(debt > 0) labelEl.textContent = '抵扣欠费后可用';
 
       function sync(){
         var v = parseFloat(input.value);
-        hoursEl.textContent = (v > 0 ? (v / RATE).toFixed(1) : '0.0') + ' 小时';
+        var usable = (v > 0 ? v : 0) - debt;
+        hoursEl.textContent = (usable > 0 ? (usable / RATE).toFixed(1) : '0.0') + ' 小时';
         Array.prototype.forEach.call(opts, function(o){
           o.classList.toggle('on', parseFloat(o.getAttribute('data-v')) === v);
         });
@@ -1460,8 +1532,31 @@
     });
   }
 
-  function openDurSheet(){
-    var html = '<div class="sheet-head"><h3>自定义烘干时长</h3><button class="x" data-close>✕</button></div>' +
+  function openSettings(){
+    openSheet(
+      '<div class="sheet-head"><h3>设置</h3><button class="x" data-close>✕</button></div>' +
+      '<div class="set-row">' +
+        '<div class="set-txt"><b>允许赊账</b><span>余额不足时也能开始烘干，欠费先记着，下次充值自动抵扣。</span></div>' +
+        '<button class="switch' + (state.credit ? ' on' : '') + '" id="creditSwitch" role="switch" aria-checked="' + (state.credit ? 'true' : 'false') + '" aria-label="允许赊账"><i></i></button>' +
+      '</div>' +
+      '<div class="set-note">计费固定：1000W 烘干机 × 0.5 元/度，约 0.5 元/小时。' +
+        (DEMO ? '<br>演示模式的数据只保存在当前浏览器，不会上传。' : '') + '</div>',
+      function(root){
+        var sw = root.querySelector('#creditSwitch');
+        sw.addEventListener('click', function(){
+          state.credit = !state.credit;
+          sw.classList.toggle('on', state.credit);
+          sw.setAttribute('aria-checked', state.credit ? 'true' : 'false');
+          save();
+          renderBalance();
+          renderStart();
+          toast(state.credit ? '已开启赊账' : '已关闭赊账');
+        });
+      }
+    );
+  }
+
+  function openDurSheet(){    var html = '<div class="sheet-head"><h3>自定义烘干时长</h3><button class="x" data-close>✕</button></div>' +
       '<p class="sheet-sub">按 0.5 元/小时计费，可输入 0.1 ~ 12 小时</p>' +
       '<div class="field"><input id="durInput" type="number" inputmode="decimal" min="0.1" max="12" step="0.5" value="1.5"><span class="unit">小时</span></div>' +
       '<div class="preview"><span>预计费用</span><b id="durCost">¥0.75</b></div>' +
@@ -1618,7 +1713,7 @@
           var mins = Math.round(h * 60);
           if(mins < 1){ toast('时长太短了'); return; }
           var cost = costOf(mins);
-          if(balance() - cost < -0.001){ toast('补录后余额不足，请先补录对应的充值'); return; }
+          if(balance() - cost < -0.001 && !state.credit){ toast('补录后余额不足，请先补录对应的充值'); return; }
           state.records.push({
             id: uid(),
             type: 'dry',
@@ -1650,9 +1745,56 @@
     toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
   }
 
+  /* ================= 演示模式 ================= */
+  function seedDemo(){
+    var now = Date.now(), DAY = 86400000;
+    function topup(dayAgo, amt){
+      var ts = Math.round(now - dayAgo * DAY);
+      return { id: uid(), type: 'topup', ts: ts, amount: amt, rev: ts };
+    }
+    function dry(dayAgo, mins){
+      var ts = Math.round(now - dayAgo * DAY);
+      return { id: uid(), type: 'dry', ts: ts, minutes: mins, usedMin: mins, cost: costOf(mins), status: 'done', endAt: ts + mins * 60000, endedAt: ts + mins * 60000, rev: ts };
+    }
+    state.records = [
+      topup(6.8, 10),
+      dry(6.1, 90),
+      dry(5.2, 120),
+      dry(4.1, 180),
+      dry(3.3, 150),
+      dry(2.4, 240),
+      dry(1.6, 150),
+      dry(0.8, 300),
+      dry(0.12, 240)
+    ];
+    state.customDur = [];
+    state.selected = 60;
+    state.deleted = {};
+    state.credit = true;
+    state.updatedAt = now;
+    writeLocal();
+  }
+
+  function initDemo(){
+    $('#demoBar').hidden = false;
+    $('#tagline').textContent = '演示模式 · 数据只保存在本机';
+    var footText = document.querySelector('.foot div');
+    if(footText) footText.textContent = '演示数据只保存在本机 · 不会上传到 GitHub';
+    $('#demoReset').addEventListener('click', function(){
+      confirmSheet('重置演示数据？', '会恢复成最初的示例记录和欠费状态。', '确认重置', function(){
+        try{ localStorage.removeItem(KEY); }catch(e){}
+        location.reload();
+      }, true);
+    });
+  }
+
   /* ================= 初始化 ================= */
   function init(){
     load();
+    if(DEMO && !localStorage.getItem(KEY)){
+      seedDemo();
+    }
+    if(DEMO) initDemo();
 
     // 处理离开期间已到点的场次
     var now = Date.now();
@@ -1676,8 +1818,18 @@
     $('#startBtn').addEventListener('click', function(){
       if(activeRec()) return;
       var cost = costOf(state.selected);
-      if(balance() + 0.001 < cost){
-        openTopupSheet(Math.max(1, Math.ceil(cost - balance())));
+      var bal = balance();
+      if(bal + 0.001 < cost){
+        if(!state.credit){
+          openTopupSheet(Math.max(1, Math.ceil(cost - bal)));
+          return;
+        }
+        confirmSheet(
+          '余额不足，赊账烘干？',
+          '本次将新增欠费 ' + money(cost - Math.max(0, bal)) + '，下次充值时自动抵扣。',
+          '继续烘干',
+          function(){ startDry(state.selected); }
+        );
         return;
       }
       startDry(state.selected);
@@ -1692,7 +1844,9 @@
       e.target.value = '';
     });
     $('#resetBtn').addEventListener('click', resetAll);
+    $('#settingsBtn').addEventListener('click', openSettings);
     $('#syncPill').addEventListener('click', function(){
+      if(DEMO){ toast('演示模式不联网，数据只存在本机'); return; }
       if(token) openAccount();
       else showGate('');
     });
