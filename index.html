@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="烘干计时">
+<title>烘干计时 · 宿舍烘干机</title>
+<style>
+  :root{
+    --bg:#FBF6EF;
+    --card:#FFFFFF;
+    --ink:#2B2118;
+    --ink2:#6F6257;
+    --ink3:#A2958A;
+    --line:rgba(120,90,60,.11);
+    --brand:#E8641F;
+    --brand2:#FF9A4A;
+    --green:#2E9E6B;
+    --green-bg:#EAF6EF;
+    --orange-bg:#FFF3E9;
+    --r:22px;
+    --shadow:0 14px 34px -18px rgba(96,62,32,.28), 0 2px 6px rgba(96,62,32,.04);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 460px at 88% -12%, rgba(255,160,80,.20), transparent 62%),
+      radial-gradient(700px 400px at -14% 26%, rgba(255,206,150,.22), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums;
+  }
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;}
+  input{font-family:inherit;}
+  h1,h2,h3,p{margin:0;}
+
+  .app{
+    max-width:460px;
+    margin:0 auto;
+    padding:22px 18px calc(30px + env(safe-area-inset-bottom));
+  }
+
+  /* ===== 顶部 ===== */
+  .top{padding:6px 4px 16px;}
+  .brand{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+  .brand i{
+    width:7px;height:7px;border-radius:50%;background:var(--brand);
+    box-shadow:0 0 0 4px rgba(232,100,31,.12);display:block;
+  }
+  .brand span{font-size:11.5px;letter-spacing:2.4px;color:var(--ink3);font-weight:600;}
+  .top h1{font-size:27px;font-weight:800;letter-spacing:.5px;line-height:1.2;}
+  .top p{margin-top:6px;font-size:13px;color:var(--ink2);}
+
+  /* ===== 卡片 ===== */
+  .card{
+    background:var(--card);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.7);
+    padding:18px;
+    margin-bottom:14px;
+    animation:rise .5s cubic-bezier(.2,.8,.25,1) both;
+  }
+  .card:nth-of-type(2){animation-delay:.04s;}
+  .card:nth-of-type(3){animation-delay:.08s;}
+  .card:nth-of-type(4){animation-delay:.12s;}
+  .card:nth-of-type(5){animation-delay:.16s;}
+  @keyframes rise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+  /* ===== 余额 ===== */
+  .hero{
+    position:relative;overflow:hidden;color:#fff;
+    background:linear-gradient(135deg,#FFA155 0%,#F2731F 52%,#DC5714 100%);
+    border-radius:26px;padding:20px;margin-bottom:14px;
+    box-shadow:0 20px 42px -20px rgba(214,84,20,.62);
+    animation:rise .5s cubic-bezier(.2,.8,.25,1) both;
+  }
+  .hero::before{
+    content:"";position:absolute;width:210px;height:210px;border-radius:50%;
+    background:rgba(255,255,255,.10);right:-70px;top:-100px;pointer-events:none;
+  }
+  .hero::after{
+    content:"";position:absolute;width:150px;height:150px;border-radius:50%;
+    background:rgba(255,255,255,.07);right:34px;bottom:-96px;pointer-events:none;
+  }
+  .hero-head{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+  .hero-head > span{font-size:12.5px;letter-spacing:1px;color:rgba(255,255,255,.85);font-weight:500;}
+  .topup-btn{
+    display:inline-flex;align-items:center;gap:3px;
+    background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.28);
+    color:#fff;font-size:13px;font-weight:600;
+    padding:7px 13px;border-radius:999px;backdrop-filter:blur(6px);
+    transition:transform .15s ease, background .2s;
+  }
+  .topup-btn:active{transform:scale(.95);background:rgba(255,255,255,.3);}
+  .bal{position:relative;z-index:1;margin:10px 0 4px;display:flex;align-items:baseline;gap:4px;}
+  .bal .cur{font-size:20px;font-weight:600;opacity:.9;}
+  .bal .num{font-size:44px;font-weight:800;letter-spacing:-.5px;line-height:1;}
+  .bal-foot{position:relative;z-index:1;font-size:12.5px;color:rgba(255,255,255,.82);}
+  .bal-foot b{color:#fff;font-weight:700;}
+
+  /* ===== 区块标题 ===== */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+  .sec-head h2{font-size:16px;font-weight:700;letter-spacing:.2px;}
+  .sec-head .hint{font-size:11.5px;color:var(--ink3);}
+
+  /* ===== 时长选择 ===== */
+  .dur-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .dur{
+    position:relative;text-align:left;padding:13px 14px 12px;
+    border:1.5px solid var(--line);border-radius:16px;background:#FDFBF8;
+    transition:border-color .18s, background .18s, box-shadow .18s, transform .12s;
+  }
+  .dur:active{transform:scale(.975);}
+  .dur .h{display:block;font-size:20px;font-weight:750;letter-spacing:-.2px;line-height:1.15;}
+  .dur .u{font-size:11.5px;color:var(--ink3);font-weight:500;margin-left:2px;}
+  .dur .p{display:block;margin-top:3px;font-size:12.5px;color:var(--ink3);font-weight:600;}
+  .dur.on{border-color:var(--brand);background:var(--orange-bg);box-shadow:0 8px 20px -12px rgba(232,100,31,.65);}
+  .dur.on .h{color:var(--brand);}
+  .dur.on .p{color:var(--brand);}
+  .dur .tick{
+    position:absolute;top:10px;right:10px;width:16px;height:16px;border-radius:50%;
+    background:var(--brand);color:#fff;font-size:9px;display:none;
+    align-items:center;justify-content:center;font-weight:700;
+  }
+  .dur.on .tick{display:flex;}
+  .dur-add{
+    grid-column:1 / -1;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:11px;border-radius:16px;
+    border:1.5px dashed rgba(190,142,100,.45);
+    color:var(--ink2);font-size:13.5px;font-weight:500;background:transparent;
+    transition:border-color .18s,color .18s,background .18s;
+  }
+  .dur-add:active{background:#FBF4EC;}
+  .dur-add span{font-size:16px;line-height:1;color:var(--brand);font-weight:600;}
+
+  /* ===== 主按钮 ===== */
+  .primary{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:15px 18px;border-radius:16px;
+    background:linear-gradient(135deg,#FF9A4A,#E8641F);
+    color:#fff;font-size:16px;font-weight:700;letter-spacing:.3px;
+    box-shadow:0 12px 24px -12px rgba(232,100,31,.85);
+    transition:transform .12s ease, filter .2s;
+  }
+  .primary:active{transform:scale(.985);}
+  .primary .price{
+    font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;
+    background:rgba(255,255,255,.22);
+  }
+  .primary.warn{
+    background:#F4EDE5;color:#9B6A45;box-shadow:none;border:1px solid rgba(180,130,90,.18);
+  }
+  .primary.warn .price{background:rgba(180,130,90,.12);}
+  .start-tip{margin-top:10px;font-size:11.5px;color:var(--ink3);text-align:center;line-height:1.5;}
+  #startBtn{margin-top:14px;}
+
+  /* ===== 运行中 ===== */
+  .run-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--brand);}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,100,31,.45);}55%{box-shadow:0 0 0 6px rgba(232,100,31,0);}}
+  .run-plan{font-size:12px;color:var(--ink3);}
+  .ring-wrap{position:relative;width:216px;height:216px;margin:6px auto 4px;}
+  .ring{width:100%;height:100%;display:block;}
+  .ring-track{fill:none;stroke:#F4EDE4;stroke-width:13;}
+  .ring-bar{
+    fill:none;stroke:url(#ringGrad);stroke-width:13;stroke-linecap:round;
+    stroke-dasharray:540.35;stroke-dashoffset:540.35;
+    transition:stroke-dashoffset .9s linear;
+  }
+  .ring-text{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:4px;pointer-events:none;
+  }
+  .ring-text .time{font-size:31px;font-weight:800;letter-spacing:-.5px;line-height:1;}
+  .ring-text .lab{font-size:11.5px;color:var(--ink3);letter-spacing:1.5px;}
+  .run-foot{display:flex;justify-content:space-around;padding:12px 4px 2px;border-top:1px dashed var(--line);margin-top:6px;}
+  .run-foot .it{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .run-foot .k{font-size:11px;color:var(--ink3);}
+  .run-foot .v{font-size:14px;font-weight:700;}
+  .stop-btn{
+    width:100%;margin-top:12px;padding:12px;border-radius:14px;
+    border:1px solid rgba(180,130,90,.22);background:#FBF6F0;
+    color:var(--ink2);font-size:14px;font-weight:600;transition:transform .12s;
+  }
+  .stop-btn:active{transform:scale(.985);}
+
+  /* ===== 统计 ===== */
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px;}
+  .stat{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;}
+  .stat .v{font-size:19px;font-weight:800;letter-spacing:-.3px;}
+  .stat .v .u{font-size:11.5px;font-weight:600;color:var(--ink3);margin-left:1px;}
+  .stat .l{font-size:11px;color:var(--ink3);}
+  .chart-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;}
+  .chart-head span{font-size:12px;font-weight:600;color:var(--ink2);}
+  .chart-head em{font-style:normal;font-size:11px;color:var(--ink3);}
+  .chart{display:flex;align-items:flex-end;justify-content:space-between;gap:5px;height:86px;padding-top:14px;}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;position:relative;}
+  .col .bar{
+    width:100%;max-width:26px;border-radius:7px 7px 4px 4px;
+    background:#F3E6D8;min-height:4px;transition:height .5s cubic-bezier(.2,.8,.25,1);
+  }
+  .col.today .bar{background:linear-gradient(180deg,#FFA155,#E8641F);}
+  .col .cv{position:absolute;top:-13px;font-size:9.5px;color:var(--ink3);font-weight:600;white-space:nowrap;}
+  .col .cl{font-size:10px;color:var(--ink3);}
+  .col.today .cl{color:var(--brand);font-weight:700;}
+
+  /* ===== 历史 ===== */
+  .hist-card{padding-bottom:8px;}
+  .hist-tools{display:flex;align-items:center;gap:10px;}
+  .mini-btn{
+    display:inline-flex;align-items:center;gap:2px;
+    font-size:11.5px;font-weight:600;color:var(--brand);
+    background:var(--orange-bg);padding:5px 10px;border-radius:999px;
+    transition:transform .12s,background .18s;
+  }
+  .mini-btn:active{transform:scale(.95);background:#FFE9D6;}
+  .hist-day{font-size:11.5px;color:var(--ink3);font-weight:600;padding:12px 2px 6px;}
+  .rec{display:flex;align-items:center;gap:11px;padding:9px 0;position:relative;}
+  .rec + .rec{border-top:1px solid rgba(120,90,60,.06);}
+  .rec-ic{
+    width:34px;height:34px;border-radius:11px;flex:0 0 34px;
+    display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;
+  }
+  .rec-ic.topup{background:var(--green-bg);color:var(--green);}
+  .rec-ic.dry{background:var(--orange-bg);color:var(--brand);}
+  .rec-main{flex:1;min-width:0;}
+  .rec-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+  .rec-t .name{font-size:14px;font-weight:600;}
+  .rec-t .name .tag{
+    font-size:10px;font-weight:600;padding:1.5px 6px;border-radius:6px;
+    background:#FBF1E4;color:#B07A45;margin-left:5px;vertical-align:1px;
+  }
+  .rec-t .amt{font-size:14px;font-weight:700;letter-spacing:-.2px;}
+  .rec-t .amt.in{color:var(--green);}
+  .rec-t .amt.out{color:var(--ink);}
+  .rec-s{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:11px;color:var(--ink3);}
+  .rec-s .sep{opacity:.5;}
+  .del{
+    width:26px;height:26px;border-radius:8px;flex:0 0 26px;display:flex;
+    align-items:center;justify-content:center;color:#C9BBAE;opacity:.55;transition:.18s;
+  }
+  .del:hover,.del:active{opacity:1;background:#FBEFEA;color:#D0684B;}
+  .empty{
+    text-align:center;padding:26px 10px 30px;color:var(--ink3);font-size:13px;line-height:1.7;
+  }
+  .empty .ico{font-size:26px;display:block;margin-bottom:6px;opacity:.7;}
+
+  /* ===== 页脚 ===== */
+  .foot{padding:6px 8px 4px;text-align:center;font-size:11px;color:var(--ink3);line-height:1.9;}
+  .foot .links{display:flex;justify-content:center;gap:18px;margin-top:6px;}
+  .foot button{font-size:11.5px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;}
+
+  /* ===== Toast ===== */
+  #toast{
+    position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);z-index:90;
+    background:rgba(43,33,24,.93);color:#fff;font-size:13px;font-weight:500;
+    padding:11px 18px;border-radius:999px;white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .22s, transform .22s;
+    box-shadow:0 10px 26px -10px rgba(0,0,0,.4);backdrop-filter:blur(8px);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+  body.modal-open #toast{bottom:auto;top:calc(16px + env(safe-area-inset-top));}
+
+  /* ===== 弹层 ===== */
+  #modalRoot{position:fixed;inset:0;z-index:80;display:none;}
+  #modalRoot.show{display:block;}
+  .overlay{
+    position:absolute;inset:0;background:rgba(48,30,14,.38);
+    backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;
+    animation:fadeIn .2s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .sheet{
+    width:100%;max-width:460px;background:#fff;border-radius:26px 26px 0 0;
+    padding:20px 20px calc(22px + env(safe-area-inset-bottom));
+    animation:sheetUp .28s cubic-bezier(.2,.85,.3,1);
+    max-height:88vh;overflow-y:auto;
+  }
+  @keyframes sheetUp{from{transform:translateY(40px);opacity:.6;}to{transform:none;opacity:1;}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+  .sheet-head h3{font-size:17px;font-weight:700;}
+  .x{
+    width:30px;height:30px;border-radius:50%;background:#F6F0E8;color:#8C7C6E;
+    display:flex;align-items:center;justify-content:center;font-size:13px;
+  }
+  .sheet-sub{font-size:12px;color:var(--ink3);margin:6px 0 16px;line-height:1.5;}
+  .amt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+  .amt-opt{
+    padding:12px 0;border-radius:13px;border:1.5px solid var(--line);background:#FDFBF8;
+    font-size:15px;font-weight:700;color:var(--ink2);transition:.15s;
+  }
+  .amt-opt.on{border-color:var(--brand);background:var(--orange-bg);color:var(--brand);}
+  .seg{display:flex;gap:3px;background:#F5EFE7;border-radius:13px;padding:3px;margin:14px 0 16px;}
+  .seg button{
+    flex:1;padding:9px 0;border-radius:10px;font-size:13.5px;font-weight:600;
+    color:var(--ink2);transition:.18s;
+  }
+  .seg button.on{background:#fff;color:var(--brand);box-shadow:0 2px 8px -3px rgba(120,80,40,.35);}
+  .quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px;}
+  .quick-row button{
+    padding:9px 0;border-radius:11px;border:1.5px solid var(--line);background:#FDFBF8;
+    font-size:12.5px;font-weight:600;color:var(--ink2);transition:.15s;
+  }
+  .quick-row button.on{border-color:var(--brand);background:var(--orange-bg);color:var(--brand);}
+  .form-label{font-size:12px;font-weight:600;color:var(--ink2);margin:2px 2px 8px;}
+  .row2{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;}
+  .row2 .field{margin-bottom:10px;padding:11px 12px;}
+  .row2 .field input{font-size:14px;font-weight:600;}
+  .row2 .field .unit{font-size:11px;}
+  input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;}
+  .field{
+    display:flex;align-items:center;gap:6px;background:#F7F2EA;border-radius:14px;
+    padding:13px 15px;margin-bottom:14px;border:1.5px solid transparent;transition:border-color .2s;
+  }
+  .field:focus-within{border-color:rgba(232,100,31,.4);background:#FDF7F0;}
+  .field .yen{font-size:17px;font-weight:700;color:var(--ink3);}
+  .field input{
+    flex:1;width:100%;border:0;background:transparent;outline:none;
+    font-size:19px;font-weight:700;color:var(--ink);min-width:0;
+  }
+  .field input::-webkit-outer-spin-button,
+  .field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .field .unit{font-size:13px;color:var(--ink3);font-weight:500;flex:0 0 auto;}
+  .preview{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 15px;border-radius:14px;background:#FBF4EC;margin-bottom:14px;
+    font-size:13px;color:var(--ink2);
+  }
+  .preview b{font-size:17px;color:var(--brand);font-weight:800;}
+  .sheet-actions{display:flex;gap:10px;margin-top:4px;}
+  .sheet-actions .primary{flex:1;}
+  .btn-ghost{
+    flex:1;padding:15px;border-radius:16px;background:#F5EFE7;color:var(--ink2);
+    font-size:15px;font-weight:600;
+  }
+  .danger{background:linear-gradient(135deg,#F07A52,#D9532F);box-shadow:0 12px 24px -12px rgba(210,70,40,.8);}
+
+  @media (max-width:360px){
+    .top h1{font-size:24px;}
+    .bal .num{font-size:38px;}
+    .ring-wrap{width:190px;height:190px;}
+    .ring-text .time{font-size:27px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 顶部 ===== -->
+  <header class="top">
+    <div class="brand"><i></i><span>DORM DRYER</span></div>
+    <h1>烘干计时</h1>
+    <p>0.5 元 / 度 · 1000W · 1 小时约 0.5 元</p>
+  </header>
+
+  <!-- ===== 余额 ===== -->
+  <section class="hero">
+    <div class="hero-head">
+      <span>当前电费余额</span>
+      <button class="topup-btn" id="topupBtn"><span>＋</span><span>充值</span></button>
+    </div>
+    <div class="bal"><span class="cur">¥</span><span class="num" id="balance">0.00</span></div>
+    <div class="bal-foot">约可烘干 <b id="canHours">0.0</b> 小时 · 已累计 <b id="totalHours">0 分钟</b></div>
+  </section>
+
+  <!-- ===== 开始 ===== -->
+  <section class="card" id="panelStart">
+    <div class="sec-head">
+      <h2>选择烘干时长</h2>
+      <span class="hint">按 0.5 元 / 小时计费</span>
+    </div>
+    <div class="dur-grid" id="durGrid"></div>
+    <button class="primary" id="startBtn">
+      <span id="startMain">开始烘干</span>
+      <span class="price" id="startPrice">¥0.50</span>
+    </button>
+    <p class="start-tip" id="startTip">开始后立即扣费，提前结束按实际用时结算</p>
+  </section>
+
+  <!-- ===== 运行中 ===== -->
+  <section class="card" id="panelRunning" hidden>
+    <div class="run-head">
+      <span class="live"><i></i>烘干中</span>
+      <span class="run-plan" id="runPlan">计划 1 小时</span>
+    </div>
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FFB067"></stop>
+            <stop offset="1" stop-color="#E8641F"></stop>
+          </linearGradient>
+        </defs>
+        <circle class="ring-track" cx="100" cy="100" r="86"></circle>
+        <circle class="ring-bar" id="ringBar" cx="100" cy="100" r="86" transform="rotate(-90 100 100)"></circle>
+      </svg>
+      <div class="ring-text">
+        <span class="time" id="remain">00:00</span>
+        <span class="lab">剩余时间</span>
+      </div>
+    </div>
+    <div class="run-foot">
+      <div class="it"><span class="k">开始</span><span class="v" id="runStart">--:--</span></div>
+      <div class="it"><span class="k">结束</span><span class="v" id="runEnd">--:--</span></div>
+      <div class="it"><span class="k">已扣</span><span class="v" id="runCost">¥0.00</span></div>
+    </div>
+    <button class="stop-btn" id="stopBtn">提前结束</button>
+  </section>
+
+  <!-- ===== 统计 ===== -->
+  <section class="card">
+    <div class="stats-row">
+      <div class="stat"><span class="v" id="statTime">0<span class="u">分</span></span><span class="l">累计烘干</span></div>
+      <div class="stat"><span class="v" id="statCount">0<span class="u">次</span></span><span class="l">烘干次数</span></div>
+      <div class="stat"><span class="v" id="statCost">¥0</span><span class="l">累计花费</span></div>
+    </div>
+    <div class="chart-head"><span>最近 7 天</span><em>单位：分钟</em></div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <!-- ===== 历史 ===== -->
+  <section class="card hist-card">
+    <div class="sec-head" style="margin-bottom:2px;">
+      <h2>历史记录</h2>
+      <div class="hist-tools">
+        <span class="hint" id="histCount">共 0 条</span>
+        <button class="mini-btn" id="backfillBtn">＋ 补录</button>
+      </div>
+    </div>
+    <div id="history"></div>
+  </section>
+
+  <footer class="foot">
+    <div>电费 0.5 元/度 · 烘干机 1000W · 数据保存在本机浏览器</div>
+    <div class="links">
+      <button id="exportBtn">导出备份</button>
+      <button id="resetBtn">清空数据</button>
+    </div>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 基础配置 ================= */
+  var RATE = 0.5;                 // 元/小时：1000W 机器 × 0.5 元/度
+  var KEY = 'dryer-tracker-v1';
+  var STD = [30, 60, 120, 180];   // 预设时长（分钟）
+  var CIRC = 2 * Math.PI * 86;    // 圆环周长
+
+  var $ = function(s, el){ return (el || document).querySelector(s); };
+
+  var state = {
+    records: [],      // {id,type:'topup'|'dry',ts,amount?,minutes?,usedMin?,cost?,status?,endAt?}
+    customDur: [],    // 自定义时长（分钟）
+    selected: 60      // 当前选择（分钟）
+  };
+
+  /* ================= 数据读写 ================= */
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var s = JSON.parse(raw);
+      if(!s || !Array.isArray(s.records)) return;
+      state.records = s.records.filter(function(r){
+        return r && typeof r.id === 'string' && (r.type === 'topup' || r.type === 'dry');
+      });
+      state.customDur = Array.isArray(s.customDur) ? s.customDur.filter(function(m){ return typeof m === 'number' && m > 0; }) : [];
+      state.selected = typeof s.selected === 'number' && s.selected > 0 ? s.selected : 60;
+    }catch(e){ console.warn('读取本地数据失败', e); }
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }catch(e){
+      toast('保存失败，请检查浏览器存储空间');
+    }
+  }
+
+  /* ================= 工具函数 ================= */
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function round2(n){ return Math.round(n * 100) / 100; }
+  function costOf(min){ return round2(min / 60 * RATE); }
+  function money(n){ return '¥' + round2(n).toFixed(2); }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function clock(ts){
+    var d = new Date(ts);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtDur(min){
+    min = Math.round(min);
+    var h = Math.floor(min / 60), m = min % 60;
+    if(h > 0 && m > 0) return h + ' 小时 ' + m + ' 分钟';
+    if(h > 0) return h + ' 小时';
+    return m + ' 分钟';
+  }
+  function fmtHMS(ms){
+    var sec = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor(sec % 3600 / 60);
+    var s = sec % 60;
+    if(h > 0) return h + ':' + pad(m) + ':' + pad(s);
+    return pad(m) + ':' + pad(s);
+  }
+  function dayKey(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function dayLabel(key){
+    var today = dayKey(Date.now());
+    var yest = dayKey(Date.now() - 86400000);
+    if(key === today) return '今天';
+    if(key === yest) return '昨天';
+    var p = key.split('-');
+    return parseInt(p[1], 10) + ' 月 ' + parseInt(p[2], 10) + ' 日';
+  }
+
+  function balance(){
+    var sum = 0;
+    state.records.forEach(function(r){
+      sum += (r.type === 'topup' ? r.amount : -r.cost);
+    });
+    return round2(sum);
+  }
+
+  function activeRec(){
+    for(var i = state.records.length - 1; i >= 0; i--){
+      var r = state.records[i];
+      if(r.type === 'dry' && r.status === 'running') return r;
+    }
+    return null;
+  }
+
+  function totalMinutes(){
+    var sum = 0;
+    state.records.forEach(function(r){
+      if(r.type !== 'dry') return;
+      if(r.status === 'running') sum += (Date.now() - r.ts) / 60000;
+      else sum += (r.usedMin || 0);
+    });
+    return sum;
+  }
+
+  /* ================= 渲染：余额 ================= */
+  function renderBalance(){
+    var bal = balance();
+    $('#balance').textContent = bal.toFixed(2);
+    $('#canHours').textContent = (Math.max(0, bal) / RATE).toFixed(1);
+    var t = totalMinutes();
+    $('#totalHours').textContent = t >= 60 ? (Math.round(t / 6) / 10) + ' 小时' : Math.round(t) + ' 分钟';
+  }
+
+  /* ================= 渲染：时长选择 ================= */
+  function durList(){
+    var set = {};
+    STD.concat(state.customDur).forEach(function(m){ if(m > 0) set[m] = true; });
+    return Object.keys(set).map(Number).sort(function(a, b){ return a - b; });
+  }
+
+  function renderDurs(){
+    var list = durList();
+    var html = '';
+    list.forEach(function(m){
+      var on = (state.selected === m) ? ' on' : '';
+      var label = m % 60 === 0 ? (m / 60) : (Math.round(m / 60 * 10) / 10);
+      var unit = m % 60 === 0 ? '小时' : '小时';
+      html += '<button class="dur' + on + '" data-min="' + m + '">' +
+                '<span class="tick">✓</span>' +
+                '<span class="h">' + label + '<span class="u">' + unit + '</span></span>' +
+                '<span class="p">' + money(costOf(m)) + '</span>' +
+              '</button>';
+    });
+    html += '<button class="dur-add" id="addDurBtn"><span>＋</span><span>自定义时长</span></button>';
+    $('#durGrid').innerHTML = html;
+
+    Array.prototype.forEach.call($('#durGrid').querySelectorAll('.dur'), function(btn){
+      btn.addEventListener('click', function(){
+        state.selected = parseInt(btn.getAttribute('data-min'), 10);
+        save();
+        renderDurs();
+        renderStart();
+      });
+    });
+    $('#addDurBtn').addEventListener('click', openDurSheet);
+  }
+
+  /* ================= 渲染：开始按钮 ================= */
+  function renderStart(){
+    var cost = costOf(state.selected);
+    var bal = balance();
+    var btn = $('#startBtn');
+    if(bal + 0.001 < cost){
+      btn.classList.add('warn');
+      $('#startMain').textContent = '余额不足 · 去充值';
+      $('#startPrice').textContent = '还差 ' + money(cost - bal);
+      $('#startTip').textContent = '本次需要 ' + money(cost) + '，充值后即可开始';
+    }else{
+      btn.classList.remove('warn');
+      $('#startMain').textContent = '开始烘干 ' + fmtDur(state.selected);
+      $('#startPrice').textContent = money(cost);
+      $('#startTip').textContent = '开始后立即扣费，提前结束按实际用时结算';
+    }
+  }
+
+  /* ================= 渲染：运行中 ================= */
+  function renderRunning(){
+    var rec = activeRec();
+    if(!rec){
+      $('#panelRunning').hidden = true;
+      $('#panelStart').hidden = false;
+      return;
+    }
+    $('#panelStart').hidden = true;
+    $('#panelRunning').hidden = false;
+    $('#runPlan').textContent = '计划 ' + fmtDur(rec.minutes);
+    $('#runStart').textContent = clock(rec.ts);
+    $('#runEnd').textContent = clock(rec.endAt);
+    $('#runCost').textContent = money(rec.cost);
+    updateRing();
+  }
+
+  function updateRing(){
+    var rec = activeRec();
+    if(!rec) return;
+    var now = Date.now();
+    var total = rec.minutes * 60000;
+    var left = rec.endAt - now;
+    if(left <= 0){
+      finishRec(rec, 'done');
+      return;
+    }
+    $('#remain').textContent = fmtHMS(left);
+    var ratio = Math.max(0, Math.min(1, left / total));
+    $('#ringBar').style.strokeDashoffset = (CIRC * (1 - ratio)).toFixed(2);
+  }
+
+  /* ================= 渲染：统计 ================= */
+  function renderStats(){
+    var mins = totalMinutes();
+    var hours = mins / 60;
+    if(hours >= 1){
+      $('#statTime').innerHTML = (Math.round(hours * 10) / 10) + '<span class="u">小时</span>';
+    }else{
+      $('#statTime').innerHTML = Math.round(mins) + '<span class="u">分钟</span>';
+    }
+    var count = 0, cost = 0;
+    state.records.forEach(function(r){
+      if(r.type === 'dry'){ count++; cost += r.cost; }
+    });
+    $('#statCount').innerHTML = count + '<span class="u">次</span>';
+    $('#statCost').textContent = '¥' + (Math.round(cost * 100) / 100).toFixed(2);
+    renderChart();
+  }
+
+  function renderChart(){
+    var days = [];
+    var base = new Date();
+    for(var i = 6; i >= 0; i--){
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+      days.push({ key: dayKey(d.getTime()), label: '日一二三四五六'.charAt(d.getDay()), min: 0 });
+    }
+    state.records.forEach(function(r){
+      if(r.type !== 'dry') return;
+      var k = dayKey(r.ts);
+      var idx = -1;
+      for(var i = 0; i < days.length; i++){ if(days[i].key === k){ idx = i; break; } }
+      if(idx < 0) return;
+      var used = (r.status === 'running') ? (Date.now() - r.ts) / 60000 : (r.usedMin || r.minutes);
+      days[idx].min += used;
+    });
+    var max = 1;
+    days.forEach(function(d){ if(d.min > max) max = d.min; });
+    var html = '';
+    days.forEach(function(d, i){
+      var h = Math.max(4, Math.round(d.min / max * 62));
+      var isToday = (i === days.length - 1);
+      html += '<div class="col' + (isToday ? ' today' : '') + '">' +
+                '<span class="cv">' + (Math.round(d.min) >= 1 ? Math.round(d.min) : '') + '</span>' +
+                '<div class="bar" style="height:' + h + 'px"></div>' +
+                '<span class="cl">' + (isToday ? '今天' : d.label) + '</span>' +
+              '</div>';
+    });
+    $('#chart').innerHTML = html;
+  }
+
+  /* ================= 渲染：历史 ================= */
+  function renderHistory(){
+    var asc = state.records.slice().sort(function(a, b){ return a.ts - b.ts; });
+    var run = 0;
+    var balMap = {};
+    asc.forEach(function(r){
+      run += (r.type === 'topup' ? r.amount : -r.cost);
+      balMap[r.id] = round2(run);
+    });
+
+    var list = state.records.slice().sort(function(a, b){ return b.ts - a.ts; });
+    $('#histCount').textContent = '共 ' + list.length + ' 条';
+
+    if(list.length === 0){
+      $('#history').innerHTML = '<div class="empty"><span class="ico">🧺</span>还没有记录<br>开始一次烘干，或补录之前的记录</div>';
+      return;
+    }
+
+    var html = '';
+    var lastDay = '';
+    list.forEach(function(r){
+      var k = dayKey(r.ts);
+      if(k !== lastDay){
+        html += '<div class="hist-day">' + dayLabel(k) + '</div>';
+        lastDay = k;
+      }
+      var isTop = (r.type === 'topup');
+      var name, amt, tag = '', sub;
+      if(isTop){
+        name = '充值电费';
+        amt = '<span class="amt in">+' + money(r.amount) + '</span>';
+        sub = '<span>已到账</span>';
+      }else{
+        var usedTxt = fmtDur(r.usedMin || 0);
+        if(r.status === 'running'){
+          name = '烘干 ' + fmtDur(r.minutes);
+          tag = '<span class="tag">进行中</span>';
+          sub = '<span>已用 ' + usedTxt + '</span>';
+        }else if(r.status === 'stopped'){
+          name = '烘干 ' + usedTxt;
+          tag = '<span class="tag">提前结束</span>';
+          sub = '<span>计划 ' + fmtDur(r.minutes) + '</span>';
+        }else{
+          name = '烘干 ' + fmtDur(r.usedMin || r.minutes);
+          sub = '<span>已完成</span>';
+        }
+        amt = '<span class="amt out">−' + money(r.cost) + '</span>';
+      }
+      html += '<div class="rec" data-id="' + r.id + '">' +
+                '<div class="rec-ic ' + (isTop ? 'topup' : 'dry') + '">' + (isTop ? '↓' : '↑') + '</div>' +
+                '<div class="rec-main">' +
+                  '<div class="rec-t"><span class="name">' + name + tag + '</span>' + amt + '</div>' +
+                  '<div class="rec-s"><span>' + clock(r.ts) + '</span><span class="sep">·</span>' + sub +
+                    '<span class="sep">·</span><span>余额 ' + money(balMap[r.id] || 0) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                (r.status === 'running' ? '' :
+                  '<button class="del" data-del="' + r.id + '" aria-label="删除记录">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>' +
+                  '</button>') +
+              '</div>';
+    });
+    $('#history').innerHTML = html;
+
+    Array.prototype.forEach.call($('#history').querySelectorAll('.del'), function(btn){
+      btn.addEventListener('click', function(){
+        askDelete(btn.getAttribute('data-del'));
+      });
+    });
+  }
+
+  function renderAll(){
+    renderBalance();
+    renderDurs();
+    renderStart();
+    renderRunning();
+    renderStats();
+    renderHistory();
+  }
+
+  /* ================= 业务操作 ================= */
+  function startDry(minutes){
+    if(activeRec()) return;
+    var cost = costOf(minutes);
+    if(balance() + 0.001 < cost){
+      openTopupSheet(Math.max(1, Math.ceil(cost - balance())));
+      return;
+    }
+    var now = Date.now();
+    var rec = {
+      id: uid(),
+      type: 'dry',
+      ts: now,
+      minutes: minutes,
+      cost: cost,
+      status: 'running',
+      endAt: now + minutes * 60000
+    };
+    state.records.push(rec);
+    save();
+    renderAll();
+    toast('已开始 · ' + fmtDur(minutes) + '，扣费 ' + money(cost));
+  }
+
+  function finishRec(rec, mode){
+    var now = Date.now();
+    if(mode === 'done'){
+      rec.status = 'done';
+      rec.usedMin = rec.minutes;
+      rec.cost = costOf(rec.minutes);
+      rec.endedAt = rec.endAt;
+    }else{
+      var used = Math.ceil((now - rec.ts) / 60000);
+      used = Math.min(Math.max(used, 1), rec.minutes);
+      rec.status = 'stopped';
+      rec.usedMin = used;
+      rec.cost = costOf(used);
+      rec.endedAt = now;
+    }
+    save();
+    renderAll();
+  }
+
+  function stopDry(){
+    var rec = activeRec();
+    if(!rec) return;
+    confirmSheet('提前结束烘干？', '按实际使用时间结算，未用完的费用会退回余额。', '结束并结算', function(){
+      finishRec(rec, 'stop');
+      toast('已结束 · 实际 ' + fmtDur(rec.usedMin) + '，扣费 ' + money(rec.cost));
+    });
+  }
+
+  function addTopup(amount){
+    amount = round2(amount);
+    if(!(amount > 0)){ toast('请输入有效金额'); return false; }
+    if(amount > 1000){ toast('单次充值不能超过 ¥1000'); return false; }
+    state.records.push({ id: uid(), type: 'topup', ts: Date.now(), amount: amount });
+    save();
+    renderAll();
+    toast('已充值 ' + money(amount));
+    return true;
+  }
+
+  function askDelete(id){
+    var rec = null;
+    state.records.forEach(function(r){ if(r.id === id) rec = r; });
+    if(!rec) return;
+    if(rec.status === 'running'){ toast('烘干进行中，请先结束后再删除'); return; }
+
+    var after = round2(balance() - (rec.type === 'topup' ? rec.amount : -rec.cost));
+    if(after < -0.001){
+      toast('删除后余额会变成负数，已取消');
+      return;
+    }
+    confirmSheet('删除这条记录？', '删除后余额与统计会同步更新，且无法恢复。', '删除', function(){
+      state.records = state.records.filter(function(r){ return r.id !== id; });
+      save();
+      renderAll();
+      toast('已删除');
+    }, true);
+  }
+
+  function exportData(){
+    var data = {
+      app: 'dryer-tracker',
+      exportedAt: new Date().toISOString(),
+      rate: RATE,
+      balance: balance(),
+      records: state.records,
+      customDur: state.customDur
+    };
+    try{
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var d = new Date();
+      a.href = url;
+      a.download = '烘干记录备份-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      toast('备份文件已导出');
+    }catch(e){
+      toast('当前浏览器不支持导出');
+    }
+  }
+
+  function resetAll(){
+    confirmSheet('清空全部数据？', '余额、充值记录和烘干记录都会被清除，且无法恢复。建议先导出备份。', '确认清空', function(){
+      state.records = [];
+      state.customDur = [];
+      state.selected = 60;
+      save();
+      renderAll();
+      toast('已清空');
+    }, true);
+  }
+
+  /* ================= 弹层 ================= */
+  function openSheet(html, onMount){
+    var root = $('#modalRoot');
+    root.innerHTML = '<div class="overlay"><div class="sheet">' + html + '</div></div>';
+    root.classList.add('show');
+    document.body.classList.add('modal-open');
+    document.body.style.overflow = 'hidden';
+    var overlay = root.querySelector('.overlay');
+    overlay.addEventListener('click', function(e){
+      if(e.target === overlay) closeSheet();
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-close]'), function(b){
+      b.addEventListener('click', closeSheet);
+    });
+    if(onMount) onMount(root);
+  }
+
+  function closeSheet(){
+    var root = $('#modalRoot');
+    root.classList.remove('show');
+    root.innerHTML = '';
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
+  }
+
+  function confirmSheet(title, body, okText, onOk, danger){
+    openSheet(
+      '<div class="sheet-head"><h3>' + title + '</h3><button class="x" data-close>✕</button></div>' +
+      '<p class="sheet-sub">' + body + '</p>' +
+      '<div class="sheet-actions">' +
+        '<button class="btn-ghost" data-close>取消</button>' +
+        '<button class="primary' + (danger ? ' danger' : '') + '" id="cfOk"><span>' + okText + '</span></button>' +
+      '</div>',
+      function(root){
+        root.querySelector('#cfOk').addEventListener('click', function(){
+          closeSheet();
+          if(onOk) onOk();
+        });
+      }
+    );
+  }
+
+  function openTopupSheet(suggest){
+    var presets = [5, 10, 20, 50];
+    var init = suggest ? Math.ceil(suggest) : 5;
+    var html = '<div class="sheet-head"><h3>充值电费</h3><button class="x" data-close>✕</button></div>' +
+      '<p class="sheet-sub">宿舍烘干机 · 1000W · 0.5 元/度，充几块钱就能烘好几次</p>' +
+      '<div class="amt-grid" id="amtGrid">';
+    presets.forEach(function(v){
+      html += '<button class="amt-opt' + (v === init ? ' on' : '') + '" data-v="' + v + '">¥' + v + '</button>';
+    });
+    html += '</div>' +
+      '<div class="field"><span class="yen">¥</span><input id="amtInput" type="number" inputmode="decimal" min="0.01" step="1" value="' + init + '"><span class="unit">元</span></div>' +
+      '<div class="preview"><span>充值后可烘干约</span><b id="amtHours">10.0 小时</b></div>' +
+      '<button class="primary" id="amtOk"><span>确认充值</span></button>';
+
+    openSheet(html, function(root){
+      var input = root.querySelector('#amtInput');
+      var hoursEl = root.querySelector('#amtHours');
+      var opts = root.querySelectorAll('.amt-opt');
+
+      function sync(){
+        var v = parseFloat(input.value);
+        hoursEl.textContent = (v > 0 ? (v / RATE).toFixed(1) : '0.0') + ' 小时';
+        Array.prototype.forEach.call(opts, function(o){
+          o.classList.toggle('on', parseFloat(o.getAttribute('data-v')) === v);
+        });
+      }
+      Array.prototype.forEach.call(opts, function(o){
+        o.addEventListener('click', function(){
+          input.value = o.getAttribute('data-v');
+          sync();
+        });
+      });
+      input.addEventListener('input', sync);
+      sync();
+      setTimeout(function(){ input.focus(); input.select(); }, 120);
+
+      root.querySelector('#amtOk').addEventListener('click', function(){
+        var v = parseFloat(input.value);
+        if(isNaN(v) || v <= 0){ toast('请输入有效金额'); return; }
+        if(addTopup(v)) closeSheet();
+      });
+    });
+  }
+
+  function openDurSheet(){
+    var html = '<div class="sheet-head"><h3>自定义烘干时长</h3><button class="x" data-close>✕</button></div>' +
+      '<p class="sheet-sub">按 0.5 元/小时计费，可输入 0.1 ~ 12 小时</p>' +
+      '<div class="field"><input id="durInput" type="number" inputmode="decimal" min="0.1" max="12" step="0.5" value="1.5"><span class="unit">小时</span></div>' +
+      '<div class="preview"><span>预计费用</span><b id="durCost">¥0.75</b></div>' +
+      '<button class="primary" id="durOk"><span>添加并使用</span></button>';
+
+    openSheet(html, function(root){
+      var input = root.querySelector('#durInput');
+      var costEl = root.querySelector('#durCost');
+
+      function sync(){
+        var v = parseFloat(input.value);
+        costEl.textContent = (v > 0 ? money(costOf(v * 60)) : '¥0.00');
+      }
+      input.addEventListener('input', sync);
+      sync();
+      setTimeout(function(){ input.focus(); input.select(); }, 120);
+
+      root.querySelector('#durOk').addEventListener('click', function(){
+        var v = parseFloat(input.value);
+        if(isNaN(v) || v <= 0){ toast('请输入有效时长'); return; }
+        if(v > 12){ toast('最长 12 小时'); return; }
+        var mins = Math.round(v * 60);
+        if(mins < 1){ toast('时长太短了'); return; }
+        if(state.customDur.indexOf(mins) === -1) state.customDur.push(mins);
+        if(state.customDur.length > 8) state.customDur = state.customDur.slice(-8);
+        state.selected = mins;
+        save();
+        renderAll();
+        closeSheet();
+        toast('已添加 ' + fmtDur(mins));
+      });
+    });
+  }
+
+  /* ================= 补录 ================= */
+  function inputDate(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function inputTime(ts){
+    var d = new Date(ts);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function readDateTime(dateStr, timeStr){
+    if(!dateStr || !timeStr) return NaN;
+    var dp = dateStr.split('-');
+    var tp = timeStr.split(':');
+    if(dp.length !== 3 || tp.length < 2) return NaN;
+    var d = new Date(Number(dp[0]), Number(dp[1]) - 1, Number(dp[2]), Number(tp[0]), Number(tp[1]), 0, 0);
+    var t = d.getTime();
+    return isNaN(t) ? NaN : t;
+  }
+
+  function openBackfillSheet(){
+    var now = Date.now();
+    var amts = [5, 10, 20, 50];
+    var html = '<div class="sheet-head"><h3>补录记录</h3><button class="x" data-close>✕</button></div>' +
+      '<p class="sheet-sub">补上之前漏记的充值或烘干，余额与统计会按发生时间自动重算</p>' +
+      '<div class="seg" id="bfSeg">' +
+        '<button data-tab="topup" class="on">充值</button>' +
+        '<button data-tab="dry">烘干</button>' +
+      '</div>' +
+      '<div id="bfTopup">' +
+        '<div class="amt-grid" id="bfAmtGrid">' +
+          amts.map(function(v){ return '<button class="amt-opt" data-v="' + v + '">¥' + v + '</button>'; }).join('') +
+        '</div>' +
+        '<div class="field"><span class="yen">¥</span><input id="bfAmount" type="number" inputmode="decimal" min="0.01" step="1" value="5"><span class="unit">元</span></div>' +
+      '</div>' +
+      '<div id="bfDry" hidden>' +
+        '<div class="quick-row" id="bfQuick">' +
+          [0.5, 1, 2, 3].map(function(v){ return '<button data-v="' + v + '">' + v + ' 小时</button>'; }).join('') +
+        '</div>' +
+        '<div class="field"><input id="bfHours" type="number" inputmode="decimal" min="0.1" max="12" step="0.5" value="1"><span class="unit">小时</span></div>' +
+      '</div>' +
+      '<div class="form-label">发生时间</div>' +
+      '<div class="row2">' +
+        '<div class="field"><input id="bfDate" type="date" value="' + inputDate(now) + '"><span class="unit">日期</span></div>' +
+        '<div class="field"><input id="bfTime" type="time" value="' + inputTime(now) + '"><span class="unit">时间</span></div>' +
+      '</div>' +
+      '<div class="preview"><span id="bfPrevLabel">可烘干约</span><b id="bfPrevVal">10.0 小时</b></div>' +
+      '<div class="sheet-actions">' +
+        '<button class="btn-ghost" data-close>取消</button>' +
+        '<button class="primary" id="bfOk"><span>保存补录</span></button>' +
+      '</div>';
+
+    openSheet(html, function(root){
+      var tab = 'topup';
+      var amount = root.querySelector('#bfAmount');
+      var hours = root.querySelector('#bfHours');
+      var amtOpts = root.querySelectorAll('.amt-opt');
+      var quickBtns = root.querySelectorAll('#bfQuick button');
+      var prevLabel = root.querySelector('#bfPrevLabel');
+      var prevVal = root.querySelector('#bfPrevVal');
+      var segBtns = root.querySelectorAll('#bfSeg button');
+
+      function sync(){
+        if(tab === 'topup'){
+          var v = parseFloat(amount.value);
+          prevLabel.textContent = '可烘干约';
+          prevVal.textContent = (v > 0 ? (v / RATE).toFixed(1) : '0.0') + ' 小时';
+          Array.prototype.forEach.call(amtOpts, function(o){
+            o.classList.toggle('on', parseFloat(o.getAttribute('data-v')) === v);
+          });
+        }else{
+          var h = parseFloat(hours.value);
+          prevLabel.textContent = '本次费用';
+          prevVal.textContent = h > 0 ? money(costOf(h * 60)) : money(0);
+          Array.prototype.forEach.call(quickBtns, function(o){
+            o.classList.toggle('on', parseFloat(o.getAttribute('data-v')) === h);
+          });
+        }
+      }
+      function setTab(t){
+        tab = t;
+        Array.prototype.forEach.call(segBtns, function(b){
+          b.classList.toggle('on', b.getAttribute('data-tab') === t);
+        });
+        root.querySelector('#bfTopup').hidden = (t !== 'topup');
+        root.querySelector('#bfDry').hidden = (t !== 'dry');
+        sync();
+      }
+
+      Array.prototype.forEach.call(segBtns, function(b){
+        b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); });
+      });
+      Array.prototype.forEach.call(amtOpts, function(o){
+        o.addEventListener('click', function(){ amount.value = o.getAttribute('data-v'); sync(); });
+      });
+      Array.prototype.forEach.call(quickBtns, function(o){
+        o.addEventListener('click', function(){ hours.value = o.getAttribute('data-v'); sync(); });
+      });
+      amount.addEventListener('input', sync);
+      hours.addEventListener('input', sync);
+      sync();
+
+      root.querySelector('#bfOk').addEventListener('click', function(){
+        var ts = readDateTime(root.querySelector('#bfDate').value, root.querySelector('#bfTime').value);
+        if(isNaN(ts)){ toast('请选择有效的日期和时间'); return; }
+        if(ts > Date.now() + 30000){ toast('发生时间不能晚于现在'); return; }
+
+        if(tab === 'topup'){
+          var v = parseFloat(amount.value);
+          if(isNaN(v) || v <= 0){ toast('请输入有效金额'); return; }
+          if(v > 1000){ toast('单次金额不能超过 ¥1000'); return; }
+          state.records.push({ id: uid(), type: 'topup', ts: ts, amount: round2(v) });
+          save();
+          renderAll();
+          closeSheet();
+          toast('已补录充值 ' + money(v));
+        }else{
+          var h = parseFloat(hours.value);
+          if(isNaN(h) || h <= 0){ toast('请输入有效时长'); return; }
+          if(h > 12){ toast('最长 12 小时'); return; }
+          var mins = Math.round(h * 60);
+          if(mins < 1){ toast('时长太短了'); return; }
+          var cost = costOf(mins);
+          if(balance() - cost < -0.001){ toast('补录后余额不足，请先补录对应的充值'); return; }
+          state.records.push({
+            id: uid(),
+            type: 'dry',
+            ts: ts,
+            minutes: mins,
+            usedMin: mins,
+            cost: cost,
+            status: 'done',
+            endAt: ts + mins * 60000,
+            endedAt: ts + mins * 60000
+          });
+          save();
+          renderAll();
+          closeSheet();
+          toast('已补录烘干 ' + fmtDur(mins));
+        }
+      });
+    });
+  }
+
+  /* ================= Toast ================= */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+  }
+
+  /* ================= 初始化 ================= */
+  function init(){
+    load();
+
+    // 处理离开期间已到点的场次
+    var now = Date.now();
+    state.records.forEach(function(r){
+      if(r.type === 'dry' && r.status === 'running' && r.endAt <= now){
+        r.status = 'done';
+        r.usedMin = r.minutes;
+        r.cost = costOf(r.minutes);
+        r.endedAt = r.endAt;
+      }
+    });
+    save();
+
+    renderAll();
+
+    $('#topupBtn').addEventListener('click', function(){ openTopupSheet(); });
+    $('#startBtn').addEventListener('click', function(){
+      if(activeRec()) return;
+      var cost = costOf(state.selected);
+      if(balance() + 0.001 < cost){
+        openTopupSheet(Math.max(1, Math.ceil(cost - balance())));
+        return;
+      }
+      startDry(state.selected);
+    });
+    $('#stopBtn').addEventListener('click', stopDry);
+    $('#backfillBtn').addEventListener('click', openBackfillSheet);
+    $('#exportBtn').addEventListener('click', exportData);
+    $('#resetBtn').addEventListener('click', resetAll);
+
+    // 秒级刷新
+    setInterval(function(){
+      var rec = activeRec();
+      if(!rec) return;
+      if(Date.now() >= rec.endAt){
+        finishRec(rec, 'done');
+        toast('烘干完成 · ' + fmtDur(rec.minutes) + '，扣费 ' + money(rec.cost));
+        return;
+      }
+      updateRing();
+    }, 1000);
+
+    // 每分钟刷新一次统计（运行中的时长在变）
+    setInterval(function(){
+      if(activeRec()){ renderBalance(); renderStats(); }
+    }, 30000);
+
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'visible'){
+        var rec = activeRec();
+        if(rec && Date.now() >= rec.endAt){
+          finishRec(rec, 'done');
+          toast('烘干完成 · ' + fmtDur(rec.minutes) + '，扣费 ' + money(rec.cost));
+        }else{
+          updateRing();
+        }
+        renderBalance();
+      }
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
