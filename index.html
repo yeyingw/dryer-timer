@@ -50,7 +50,8 @@
   }
 
   /* ===== 顶部 ===== */
-  .top{padding:6px 4px 16px;}
+  .top{padding:6px 4px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .top-main{min-width:0;}
   .brand{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
   .brand i{
     width:7px;height:7px;border-radius:50%;background:var(--brand);
@@ -348,6 +349,66 @@
   }
   .danger{background:linear-gradient(135deg,#F07A52,#D9532F);box-shadow:0 12px 24px -12px rgba(210,70,40,.8);}
 
+  /* ===== 同步状态 ===== */
+  .sync-pill{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;margin-top:4px;
+    padding:6px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);
+    font-size:11px;font-weight:600;color:var(--ink2);
+    box-shadow:0 4px 12px -9px rgba(96,62,32,.5);transition:.2s;
+  }
+  .sync-pill i{width:6px;height:6px;border-radius:50%;background:#C9BBAE;display:block;flex:0 0 6px;}
+  .sync-pill.ok{color:var(--green);background:#F3FBF6;border-color:rgba(46,158,107,.18);}
+  .sync-pill.ok i{background:var(--green);}
+  .sync-pill.busy{color:var(--brand);background:#FFF6EE;border-color:rgba(232,100,31,.2);}
+  .sync-pill.busy i{background:var(--brand);animation:pulse 1.4s infinite;}
+  .sync-pill.err{color:#C24A2C;background:#FDF1ED;border-color:rgba(210,70,40,.2);}
+  .sync-pill.err i{background:#D9532F;}
+
+  /* ===== 登录页 ===== */
+  .gate{
+    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    padding:24px;overflow-y:auto;
+    background:
+      radial-gradient(760px 420px at 86% -8%, rgba(255,160,80,.35), transparent 62%),
+      radial-gradient(620px 400px at -6% 102%, rgba(255,205,160,.5), transparent 62%),
+      #FBF6EF;
+  }
+  .gate[hidden]{display:none;}
+  .gate-box{width:100%;max-width:360px;text-align:center;}
+  .gate-logo{
+    width:62px;height:62px;margin:0 auto 16px;border-radius:19px;
+    background:linear-gradient(135deg,#FFA155,#E8641F);
+    display:flex;align-items:center;justify-content:center;font-size:29px;
+    box-shadow:0 16px 34px -16px rgba(232,100,31,.85);
+  }
+  .gate-box h2{font-size:23px;font-weight:800;letter-spacing:.3px;}
+  .gate-sub{font-size:12.5px;color:var(--ink2);line-height:1.65;margin:9px 0 22px;}
+  .gate .field{margin-bottom:12px;text-align:left;}
+  .gate .field input{font-size:15px;font-weight:500;}
+  .gate .primary{padding:14px;}
+  .gate-err{font-size:11.5px;color:#C24A2C;min-height:17px;margin-top:9px;line-height:1.5;}
+  .gate-help{font-size:11px;color:var(--ink3);line-height:1.8;text-align:left;margin-top:12px;}
+  .gate-help b{color:var(--ink2);}
+  .gate-skip{
+    display:block;margin:16px auto 0;font-size:12px;color:var(--ink3);
+    text-decoration:underline;text-underline-offset:3px;
+  }
+
+  /* ===== 账号面板 ===== */
+  .acct{display:flex;align-items:center;gap:12px;padding:14px 0 16px;}
+  .acct-avatar{
+    width:44px;height:44px;border-radius:14px;flex:0 0 44px;
+    background:linear-gradient(135deg,#FFA155,#E8641F);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;
+  }
+  .acct-info{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .acct-info b{font-size:15px;}
+  .acct-info span{font-size:11.5px;color:var(--ink3);}
+  .acct-note{
+    font-size:11.5px;color:var(--ink2);line-height:1.7;background:#FBF4EC;
+    border-radius:12px;padding:11px 13px;margin-bottom:14px;
+  }
+
   @media (max-width:360px){
     .top h1{font-size:24px;}
     .bal .num{font-size:38px;}
@@ -364,9 +425,14 @@
 
   <!-- ===== 顶部 ===== -->
   <header class="top">
-    <div class="brand"><i></i><span>DORM DRYER</span></div>
-    <h1>烘干计时</h1>
-    <p>0.5 元 / 度 · 1000W · 1 小时约 0.5 元</p>
+    <div class="top-main">
+      <div class="brand"><i></i><span>DORM DRYER</span></div>
+      <h1>烘干计时</h1>
+      <p>0.5 元 / 度 · 1000W · 1 小时约 0.5 元</p>
+    </div>
+    <button class="sync-pill" id="syncPill" aria-label="账号与同步">
+      <i></i><span id="syncText">本机</span>
+    </button>
   </header>
 
   <!-- ===== 余额 ===== -->
@@ -447,12 +513,28 @@
   </section>
 
   <footer class="foot">
-    <div>电费 0.5 元/度 · 烘干机 1000W · 数据保存在本机浏览器</div>
+    <div>电费 0.5 元/度 · 烘干机 1000W · 记录同步到私有 Gist</div>
     <div class="links">
       <button id="exportBtn">导出备份</button>
       <button id="resetBtn">清空数据</button>
     </div>
   </footer>
+</div>
+
+<!-- ===== 登录 ===== -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-box">
+    <div class="gate-logo">🧺</div>
+    <h2>烘干计时</h2>
+    <p class="gate-sub">用 GitHub 账号登录，烘干记录会在你的手机和电脑之间自动同步</p>
+    <div class="field">
+      <input id="tokenInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴 GitHub 令牌">
+    </div>
+    <button class="primary" id="loginBtn"><span>登录并同步</span></button>
+    <p class="gate-err" id="gateErr"></p>
+    <p class="gate-help">令牌只需 <b>gist</b> 权限：GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token，勾选 gist 即可。令牌只保存在本机浏览器，不会写进网页。</p>
+    <button class="gate-skip" id="skipBtn">先不登录，仅本机使用</button>
+  </div>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -465,18 +547,34 @@
   /* ================= 基础配置 ================= */
   var RATE = 0.5;                 // 元/小时：1000W 机器 × 0.5 元/度
   var KEY = 'dryer-tracker-v1';
+  var TOKEN_KEY = 'dryer-token-v1';
+  var GIST_KEY = 'dryer-gist-v1';
+  var SKIP_KEY = 'dryer-skip';
+  var GIST_DESC = 'dryer-tracker-data';
+  var GIST_FILE = 'dryer-data.json';
   var STD = [30, 60, 120, 180];   // 预设时长（分钟）
   var CIRC = 2 * Math.PI * 86;    // 圆环周长
 
   var $ = function(s, el){ return (el || document).querySelector(s); };
 
   var state = {
-    records: [],      // {id,type:'topup'|'dry',ts,amount?,minutes?,usedMin?,cost?,status?,endAt?}
+    records: [],      // {id,type:'topup'|'dry',ts,amount?,minutes?,usedMin?,cost?,status?,endAt?,rev}
     customDur: [],    // 自定义时长（分钟）
-    selected: 60      // 当前选择（分钟）
+    selected: 60,     // 当前选择（分钟）
+    deleted: {},      // {记录id: 删除时间}，用于多设备同步时同步删除
+    updatedAt: 0
   };
 
-  /* ================= 数据读写 ================= */
+  var token = '';
+  var gistId = '';
+  var account = '';
+  var lastSync = 0;
+  var inSync = false;
+  var syncAgain = false;
+  var dirty = false;
+  var syncTimer = null;
+
+  /* ================= 本地读写 ================= */
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
@@ -485,17 +583,351 @@
       if(!s || !Array.isArray(s.records)) return;
       state.records = s.records.filter(function(r){
         return r && typeof r.id === 'string' && (r.type === 'topup' || r.type === 'dry');
+      }).map(function(r){
+        r.rev = r.rev || r.ts;
+        return r;
       });
       state.customDur = Array.isArray(s.customDur) ? s.customDur.filter(function(m){ return typeof m === 'number' && m > 0; }) : [];
       state.selected = typeof s.selected === 'number' && s.selected > 0 ? s.selected : 60;
+      state.deleted = (s.deleted && typeof s.deleted === 'object') ? s.deleted : {};
+      state.updatedAt = typeof s.updatedAt === 'number' ? s.updatedAt : 0;
     }catch(e){ console.warn('读取本地数据失败', e); }
   }
 
-  function save(){
+  function writeLocal(){
     try{
       localStorage.setItem(KEY, JSON.stringify(state));
     }catch(e){
       toast('保存失败，请检查浏览器存储空间');
+    }
+  }
+
+  function save(){
+    state.updatedAt = Date.now();
+    writeLocal();
+    if(token){
+      dirty = true;
+      scheduleSync();
+    }
+  }
+
+  /* ================= 云同步：GitHub 私有 Gist ================= */
+  function api(method, path, body, tk){
+    var headers = { 'Accept': 'application/vnd.github+json' };
+    var t = tk || token;
+    if(t) headers['Authorization'] = 'Bearer ' + t;
+    if(body) headers['Content-Type'] = 'application/json';
+    return fetch('https://api.github.com' + path, {
+      method: method,
+      headers: headers,
+      cache: 'no-store',
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(res){
+      if(res.status === 401){ var e = new Error('令牌已失效'); e.code = 401; throw e; }
+      if(res.status === 403){ var e2 = new Error('令牌权限不足'); e2.code = 403; throw e2; }
+      if(!res.ok){ var e3 = new Error('网络错误 ' + res.status); e3.code = res.status; throw e3; }
+      if(res.status === 204) return null;
+      return res.json();
+    });
+  }
+
+  function snapshot(){
+    return {
+      v: 1,
+      updatedAt: state.updatedAt,
+      records: state.records,
+      deleted: state.deleted || {},
+      customDur: state.customDur,
+      selected: state.selected
+    };
+  }
+
+  // 合并远端数据：同一条记录取 rev 较新的，删除用墓碑标记，避免旧设备把数据加回来
+  function applyRemote(data){
+    if(!data || !Array.isArray(data.records)) return false;
+    var before = JSON.stringify(state.records);
+
+    var byId = {};
+    state.records.forEach(function(r){ r.rev = r.rev || r.ts; byId[r.id] = r; });
+    data.records.forEach(function(r){
+      if(!r || typeof r.id !== 'string') return;
+      r.rev = r.rev || r.ts;
+      var cur = byId[r.id];
+      if(!cur || (r.rev || 0) > (cur.rev || 0)) byId[r.id] = r;
+    });
+
+    var del = {};
+    [state.deleted || {}, data.deleted || {}].forEach(function(src){
+      Object.keys(src).forEach(function(id){
+        var t = Number(src[id]) || 0;
+        if(t > (del[id] || 0)) del[id] = t;
+      });
+    });
+
+    var list = [];
+    Object.keys(byId).forEach(function(id){
+      var r = byId[id];
+      if(del[id] && del[id] >= (r.rev || r.ts)) return;
+      list.push(r);
+    });
+    list.sort(function(a, b){ return a.ts - b.ts; });
+
+    state.records = list;
+    state.deleted = del;
+
+    var cd = {};
+    (state.customDur || []).concat(data.customDur || []).forEach(function(m){ if(m > 0) cd[m] = 1; });
+    state.customDur = Object.keys(cd).map(Number).sort(function(a, b){ return a - b; });
+    if((data.updatedAt || 0) > (state.updatedAt || 0) && data.selected > 0){
+      state.selected = data.selected;
+    }
+
+    return before !== JSON.stringify(state.records);
+  }
+
+  function findGist(){
+    if(gistId){
+      return api('GET', '/gists/' + gistId).catch(function(e){
+        if(e.code === 404){
+          gistId = '';
+          localStorage.removeItem(GIST_KEY);
+          return null;
+        }
+        throw e;
+      });
+    }
+    return api('GET', '/gists?per_page=100').then(function(list){
+      var hit = null;
+      (list || []).forEach(function(g){
+        if(hit) return;
+        if(g.description === GIST_DESC || (g.files && g.files[GIST_FILE])) hit = g;
+      });
+      if(!hit) return null;
+      // 列表接口不带文件内容，需要再取一次详情
+      return api('GET', '/gists/' + hit.id);
+    });
+  }
+
+  function writeGist(snap){
+    var payload = { description: GIST_DESC, files: {} };
+    payload.files[GIST_FILE] = { content: JSON.stringify(snap) };
+    if(gistId){
+      return api('PATCH', '/gists/' + gistId, payload);
+    }
+    payload.public = false;
+    return api('POST', '/gists', payload).then(function(g){
+      gistId = g.id;
+      localStorage.setItem(GIST_KEY, gistId);
+      return g;
+    });
+  }
+
+  // 写入前再拉一次远端并合并，避免另一台设备刚写入的数据被覆盖
+  function pushMerged(){
+    if(!gistId) return writeGist(snapshot()).then(function(){ return false; });
+    return api('GET', '/gists/' + gistId).then(function(g){
+      var m = false;
+      var f = g && g.files && g.files[GIST_FILE];
+      if(f && f.content){
+        try{ m = applyRemote(JSON.parse(f.content)); }catch(e){}
+      }
+      return writeGist(snapshot()).then(function(){ return m; });
+    }, function(e){
+      if(e.code === 404){
+        gistId = '';
+        localStorage.removeItem(GIST_KEY);
+      }
+      return writeGist(snapshot()).then(function(){ return false; });
+    });
+  }
+
+  function syncNow(forcePush){
+    if(!token) return Promise.resolve();
+    if(inSync){ syncAgain = true; return Promise.resolve(); }
+    inSync = true;
+    setSync('busy');
+
+    var merged = false;
+    var remoteHasData = false;
+
+    return findGist().then(function(gist){
+      if(gist){
+        gistId = gist.id;
+        localStorage.setItem(GIST_KEY, gistId);
+        var f = gist.files && gist.files[GIST_FILE];
+        if(f && f.content){
+          var remote = null;
+          try{ remote = JSON.parse(f.content); }catch(e){ remote = null; }
+          if(remote && Array.isArray(remote.records)){
+            remoteHasData = remote.records.length > 0;
+            merged = applyRemote(remote);
+          }
+        }
+      }
+      var mustPush = forcePush || dirty || !gist || (merged && !remoteHasData && state.records.length > 0);
+      if(mustPush){
+        return pushMerged().then(function(extra){
+          if(extra) merged = true;
+        });
+      }
+      return null;
+    }).then(function(){
+      dirty = false;
+      lastSync = Date.now();
+      writeLocal();
+      setSync('ok');
+      if(merged) safeRender();
+    }).catch(function(e){
+      setSync('err');
+      if(e.code === 401){
+        token = '';
+        localStorage.removeItem(TOKEN_KEY);
+        showGate('令牌已失效，请重新登录');
+      }else if(e.code === 403){
+        toast('令牌缺少 gist 权限，请重新生成');
+      }
+      throw e;
+    }).then(function(v){
+      finishSync();
+      return v;
+    }, function(e){
+      finishSync();
+      throw e;
+    });
+  }
+
+  function finishSync(){
+    inSync = false;
+    if(syncAgain){
+      syncAgain = false;
+      syncNow(false).catch(function(){});
+    }
+  }
+
+  function scheduleSync(delay){
+    if(!token) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){ syncNow(false).catch(function(){}); }, delay || 1500);
+  }
+
+  function setSync(mode){
+    var pill = $('#syncPill');
+    var txt = $('#syncText');
+    if(!pill || !txt) return;
+    pill.className = 'sync-pill' + (mode === 'ok' ? ' ok' : mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : '');
+    txt.textContent = mode === 'ok' ? '已同步' : mode === 'busy' ? '同步中' : mode === 'err' ? '同步失败' : '本机';
+  }
+
+  function safeRender(){
+    if(document.body.classList.contains('modal-open')) return;
+    renderAll();
+  }
+
+  function showGate(msg){
+    $('#gate').hidden = false;
+    $('#gateErr').textContent = msg || '';
+    setTimeout(function(){
+      var i = $('#tokenInput');
+      if(i) i.focus();
+    }, 200);
+  }
+
+  function hideGate(){
+    $('#gate').hidden = true;
+    $('#gateErr').textContent = '';
+  }
+
+  function doLogin(){
+    var input = $('#tokenInput');
+    var btn = $('#loginBtn');
+    var t = (input.value || '').trim();
+    if(!t){
+      $('#gateErr').textContent = '请先粘贴 GitHub 令牌';
+      return;
+    }
+    btn.disabled = true;
+    $('#gateErr').textContent = '';
+    api('GET', '/user', null, t).then(function(user){
+      token = t;
+      account = user.login;
+      localStorage.setItem(TOKEN_KEY, t);
+      gistId = localStorage.getItem(GIST_KEY) || '';
+      hideGate();
+      input.value = '';
+      return syncNow(true).catch(function(e){
+        if(e.code === 401 || e.code === 403) throw e;
+        toast('已登录，网络异常，稍后会自动重试');
+      });
+    }).then(function(){
+      toast('已登录 · 记录开始同步');
+    }).catch(function(e){
+      if(e.code === 401){
+        token = '';
+        localStorage.removeItem(TOKEN_KEY);
+        showGate('令牌无效，请检查是否复制完整');
+      }else if(e.code === 403){
+        showGate('令牌权限不足，请确认生成时勾选了 gist');
+      }else if(e && e.message){
+        showGate('登录失败：' + e.message);
+      }
+    }).then(function(){
+      btn.disabled = false;
+    });
+  }
+
+  function openAccount(){
+    if(!token){ showGate(''); return; }
+    var initial = account ? account.charAt(0).toUpperCase() : 'G';
+    var html = '<div class="sheet-head"><h3>账号与同步</h3><button class="x" data-close>✕</button></div>' +
+      '<div class="acct">' +
+        '<div class="acct-avatar">' + initial + '</div>' +
+        '<div class="acct-info"><b>@' + (account || 'github') + '</b>' +
+          '<span>' + (lastSync ? '上次同步 ' + clock(lastSync) : '尚未完成首次同步') + '</span></div>' +
+      '</div>' +
+      '<div class="acct-note">记录保存在你 GitHub 账号下的私有 Gist 中，换设备登录同一令牌即可自动同步。令牌只保存在本机浏览器。</div>' +
+      '<div class="sheet-actions">' +
+        '<button class="btn-ghost" id="logoutBtn">退出登录</button>' +
+        '<button class="primary" id="syncNowBtn"><span>立即同步</span></button>' +
+      '</div>';
+    openSheet(html, function(root){
+      root.querySelector('#syncNowBtn').addEventListener('click', function(){
+        closeSheet();
+        syncNow(true).then(function(){
+          toast('已同步 · ' + clock(lastSync));
+        }).catch(function(){
+          toast('同步失败，请检查网络或令牌');
+        });
+      });
+      root.querySelector('#logoutBtn').addEventListener('click', function(){
+        closeSheet();
+        token = '';
+        gistId = '';
+        account = '';
+        lastSync = 0;
+        dirty = false;
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(GIST_KEY);
+        setSync('off');
+        showGate('');
+        toast('已退出登录，本机数据保留');
+      });
+    });
+  }
+
+  function initAuth(){
+    token = localStorage.getItem(TOKEN_KEY) || '';
+    gistId = localStorage.getItem(GIST_KEY) || '';
+    if(token){
+      hideGate();
+      setSync('busy');
+      api('GET', '/user').then(function(u){ account = u.login; }).catch(function(){});
+      syncNow(false).catch(function(){});
+    }else if(sessionStorage.getItem(SKIP_KEY) === '1'){
+      hideGate();
+      setSync('off');
+    }else{
+      showGate('');
+      setSync('off');
     }
   }
 
@@ -803,7 +1235,8 @@
       minutes: minutes,
       cost: cost,
       status: 'running',
-      endAt: now + minutes * 60000
+      endAt: now + minutes * 60000,
+      rev: now
     };
     state.records.push(rec);
     save();
@@ -826,6 +1259,7 @@
       rec.cost = costOf(used);
       rec.endedAt = now;
     }
+    rec.rev = now;
     save();
     renderAll();
   }
@@ -843,7 +1277,7 @@
     amount = round2(amount);
     if(!(amount > 0)){ toast('请输入有效金额'); return false; }
     if(amount > 1000){ toast('单次充值不能超过 ¥1000'); return false; }
-    state.records.push({ id: uid(), type: 'topup', ts: Date.now(), amount: amount });
+    state.records.push({ id: uid(), type: 'topup', ts: Date.now(), amount: amount, rev: Date.now() });
     save();
     renderAll();
     toast('已充值 ' + money(amount));
@@ -862,6 +1296,8 @@
       return;
     }
     confirmSheet('删除这条记录？', '删除后余额与统计会同步更新，且无法恢复。', '删除', function(){
+      state.deleted = state.deleted || {};
+      state.deleted[id] = Date.now();
       state.records = state.records.filter(function(r){ return r.id !== id; });
       save();
       renderAll();
@@ -897,6 +1333,9 @@
 
   function resetAll(){
     confirmSheet('清空全部数据？', '余额、充值记录和烘干记录都会被清除，且无法恢复。建议先导出备份。', '确认清空', function(){
+      var now = Date.now();
+      state.deleted = state.deleted || {};
+      state.records.forEach(function(r){ state.deleted[r.id] = now; });
       state.records = [];
       state.customDur = [];
       state.selected = 60;
@@ -1138,7 +1577,7 @@
           var v = parseFloat(amount.value);
           if(isNaN(v) || v <= 0){ toast('请输入有效金额'); return; }
           if(v > 1000){ toast('单次金额不能超过 ¥1000'); return; }
-          state.records.push({ id: uid(), type: 'topup', ts: ts, amount: round2(v) });
+          state.records.push({ id: uid(), type: 'topup', ts: ts, amount: round2(v), rev: Date.now() });
           save();
           renderAll();
           closeSheet();
@@ -1160,7 +1599,8 @@
             cost: cost,
             status: 'done',
             endAt: ts + mins * 60000,
-            endedAt: ts + mins * 60000
+            endedAt: ts + mins * 60000,
+            rev: Date.now()
           });
           save();
           renderAll();
@@ -1187,17 +1627,21 @@
 
     // 处理离开期间已到点的场次
     var now = Date.now();
+    var fixed = false;
     state.records.forEach(function(r){
       if(r.type === 'dry' && r.status === 'running' && r.endAt <= now){
         r.status = 'done';
         r.usedMin = r.minutes;
         r.cost = costOf(r.minutes);
         r.endedAt = r.endAt;
+        r.rev = now;
+        fixed = true;
       }
     });
-    save();
+    if(fixed) writeLocal();
 
     renderAll();
+    initAuth();
 
     $('#topupBtn').addEventListener('click', function(){ openTopupSheet(); });
     $('#startBtn').addEventListener('click', function(){
@@ -1213,6 +1657,23 @@
     $('#backfillBtn').addEventListener('click', openBackfillSheet);
     $('#exportBtn').addEventListener('click', exportData);
     $('#resetBtn').addEventListener('click', resetAll);
+    $('#syncPill').addEventListener('click', function(){
+      if(token) openAccount();
+      else showGate('');
+    });
+    $('#loginBtn').addEventListener('click', doLogin);
+    $('#tokenInput').addEventListener('keydown', function(e){
+      if(e.key === 'Enter') doLogin();
+    });
+    $('#skipBtn').addEventListener('click', function(){
+      sessionStorage.setItem(SKIP_KEY, '1');
+      hideGate();
+      setSync('off');
+      toast('已进入本机模式，点右上角可随时登录');
+    });
+    window.addEventListener('online', function(){
+      if(token) syncNow(false).catch(function(){});
+    });
 
     // 秒级刷新
     setInterval(function(){
@@ -1241,8 +1702,16 @@
           updateRing();
         }
         renderBalance();
+        if(token) syncNow(false).catch(function(){});
       }
     });
+
+    // 多设备：每分钟拉一次远端
+    setInterval(function(){
+      if(token && document.visibilityState === 'visible' && !inSync){
+        syncNow(false).catch(function(){});
+      }
+    }, 60000);
   }
 
   init();
