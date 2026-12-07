@@ -428,6 +428,10 @@
     display:block;margin:16px auto 0;font-size:12px;color:var(--ink3);
     text-decoration:underline;text-underline-offset:3px;
   }
+  .gate-demo{
+    display:block;margin:12px auto 0;font-size:12px;font-weight:600;color:var(--brand);
+    text-decoration:underline;text-underline-offset:3px;
+  }
 
   /* ===== 账号面板 ===== */
   .acct{display:flex;align-items:center;gap:12px;padding:14px 0 16px;}
@@ -585,6 +589,7 @@
     <p class="gate-err" id="gateErr"></p>
     <p class="gate-help">令牌只需 <b>gist</b> 权限：GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token，勾选 gist 即可。令牌只保存在本机浏览器，不会写进网页。</p>
     <button class="gate-skip" id="skipBtn">先不登录，仅本机使用</button>
+    <a class="gate-demo" href="./demo.html">查看演示（无需令牌）</a>
   </div>
 </div>
 
