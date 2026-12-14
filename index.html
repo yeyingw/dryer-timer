@@ -581,9 +581,12 @@
 
   /* ===== 桌面宽屏：左右两栏 ===== */
   @media (min-width: 880px){
-    .app{max-width:1200px;padding:28px 30px 46px;}
-    .top{padding:4px 6px 24px;align-items:center;}
-    .top h1{font-size:33px;letter-spacing:.2px;}
+    .app{
+      max-width:1200px;padding:24px 30px 26px;
+      min-height:100vh;display:flex;flex-direction:column;
+    }
+    .top{padding:2px 6px 18px;align-items:center;}
+    .top h1{font-size:31px;letter-spacing:.2px;}
     .top p{margin-top:7px;font-size:13.5px;}
     .brand{margin-bottom:9px;}
     .brand span{font-size:12px;letter-spacing:2.8px;}
@@ -592,10 +595,31 @@
     .gh-link svg{width:15px;height:15px;flex:0 0 15px;}
     .gh-text{display:inline;}
 
-    .board{display:flex;align-items:flex-start;gap:24px;}
-    .col-left{display:flex;flex-direction:column;gap:16px;flex:0 0 344px;min-width:0;}
-    .col-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;}
+    .board{display:flex;align-items:stretch;gap:24px;flex:1 1 auto;min-height:560px;}
+    .col-left{display:flex;flex-direction:column;gap:16px;flex:0 0 344px;min-width:0;min-height:0;}
+    .col-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;min-height:0;}
     .col-left > *, .col-right > *{margin-bottom:0;}
+
+    /* 右栏的历史记录：撑满剩余高度，内部滚动 */
+    .stats-card{flex:0 0 auto;}
+    .hist-card{flex:1 1 0;min-height:110px;display:flex;flex-direction:column;padding-bottom:6px;position:relative;}
+    .hist-card #history{
+      flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+      padding-right:6px;margin-right:-6px;
+    }
+    .hist-card #history::-webkit-scrollbar{width:6px;}
+    .hist-card #history::-webkit-scrollbar-thumb{background:rgba(140,110,80,.22);border-radius:3px;}
+    .hist-card #history::-webkit-scrollbar-track{background:transparent;}
+    /* 还有更多记录时，底部淡出提示可以继续滚 */
+    .hist-card.has-more::after{
+      content:'';position:absolute;left:1px;right:1px;bottom:1px;height:40px;
+      border-radius:0 0 23px 23px;pointer-events:none;
+      background:linear-gradient(rgba(255,255,255,0), #fff 72%);
+    }
+
+    /* 左栏：卡片撑到底边，内容垂直居中，和页面底部齐平 */
+    #panelStart, #panelRunning{flex:1 1 auto;justify-content:center;display:flex;flex-direction:column;}
+    .foot{flex:0 0 auto;margin-top:10px;padding:4px 8px 2px;line-height:1.7;}
 
     .hero{padding:22px 22px 20px;border-radius:24px;}
     .hero-head > span{font-size:12.5px;}
@@ -604,13 +628,13 @@
     .bal .cur{font-size:21px;}
     .bal-foot{font-size:12.5px;}
 
-    .card{padding:22px;}
-    .stats-head{margin-bottom:18px;}
+    .card{padding:20px 22px;}
+    .stats-head{margin-bottom:12px;}
     .stat .v{font-size:21px;}
-    .stats-row{margin-bottom:20px;}
+    .stats-row{margin-bottom:16px;}
 
-    .cal-cell{height:56px;border-radius:12px;padding:7px 9px;font-size:11.5px;}
-    .cal-cell .cm{font-size:8.5px;}
+    .cal-cell{height:38px;border-radius:10px;padding:4px 9px;font-size:11px;}
+    .cal-cell .cm{font-size:8px;}
     .cal-wk span{font-size:10.5px;}
     .wk-day{padding:10px 3px 9px;border-radius:14px;}
     .wk-day .wn{font-size:14px;}
@@ -618,7 +642,7 @@
     .wk-bar{width:14px;}
     .wk-day .wv{font-size:9px;}
     .legend{margin-top:12px;font-size:10px;}
-    .cal-note{font-size:11px;margin-top:13px;}
+    .cal-note{font-size:11px;margin-top:8px;}
 
     .ring-wrap{width:238px;height:238px;margin:10px auto 6px;}
     .ring-text .time{font-size:35px;}
@@ -630,7 +654,6 @@
     .rec-t .name{font-size:14.5px;}
     .rec-t .amt{font-size:14.5px;}
     .rec-s{font-size:11.5px;}
-    .foot{margin-top:6px;}
 
     /* 宽屏下年热力图更紧凑，配合 13px 列宽可整年放下 */
     .heat-cell{width:10px;height:10px;border-radius:2px;}
@@ -1484,6 +1507,7 @@
     if(statView === 'week') renderWeek(p, days);
     else if(statView === 'month') renderMonth(p, days);
     else renderYear(p, days);
+    updateHistFade();
   }
 
   function renderWeek(p, days){
@@ -1749,6 +1773,13 @@
     });
   }
 
+  function updateHistFade(){
+    var wrap = $('#history');
+    if(!wrap) return;
+    var more = wrap.scrollHeight - wrap.clientHeight - wrap.scrollTop > 6;
+    wrap.parentNode.classList.toggle('has-more', more);
+  }
+
   function renderAll(){
     renderBalance();
     renderDurs();
@@ -1756,6 +1787,7 @@
     renderRunning();
     renderStats();
     renderHistory();
+    updateHistFade();
   }
 
   /* ================= 业务操作 ================= */
@@ -2439,6 +2471,9 @@
         renderStats();
       }
     });
+    // 历史记录内部滚动：滚到底部时收掉淡出提示
+    $('#history').addEventListener('scroll', updateHistFade, {passive:true});
+
     $('#calArea').addEventListener('scroll', function(e){
       var el = e.target;
       if(el && el.classList && el.classList.contains('year-scroll')) yearScroll = el.scrollLeft;
