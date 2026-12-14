@@ -200,24 +200,94 @@
   .stop-btn:active{transform:scale(.985);}
 
   /* ===== 统计 ===== */
+  .stats-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;}
+  .stat-seg{display:inline-flex;background:#F5ECE1;border-radius:999px;padding:3px;gap:2px;}
+  .stat-seg button{
+    font-size:11.5px;font-weight:700;color:var(--ink3);padding:5px 11px;border-radius:999px;
+    transition:background .18s,color .18s,box-shadow .18s;
+  }
+  .stat-seg button.on{background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(96,62,32,.13);}
+  .range{display:flex;align-items:center;gap:1px;}
+  .range .nav{
+    width:25px;height:25px;display:flex;align-items:center;justify-content:center;
+    font-size:15px;color:var(--ink2);border-radius:9px;line-height:1;background:#F7F1E8;
+  }
+  .range .nav:disabled{opacity:.3;background:transparent;}
+  .range .nav:disabled{opacity:.28;}
+  .range .nav:active:not(:disabled){background:#F5ECE1;}
+  .range b{font-size:12px;font-weight:700;min-width:88px;text-align:center;letter-spacing:-.2px;}
+
   .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px;}
   .stat{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;}
   .stat .v{font-size:19px;font-weight:800;letter-spacing:-.3px;}
   .stat .v .u{font-size:11.5px;font-weight:600;color:var(--ink3);margin-left:1px;}
   .stat .l{font-size:11px;color:var(--ink3);}
-  .chart-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;}
-  .chart-head span{font-size:12px;font-weight:600;color:var(--ink2);}
-  .chart-head em{font-style:normal;font-size:11px;color:var(--ink3);}
-  .chart{display:flex;align-items:flex-end;justify-content:space-between;gap:5px;height:86px;padding-top:14px;}
-  .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;position:relative;}
-  .col .bar{
-    width:100%;max-width:26px;border-radius:7px 7px 4px 4px;
-    background:#F3E6D8;min-height:4px;transition:height .5s cubic-bezier(.2,.8,.25,1);
+
+  /* 周视图 */
+  .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .wk-day{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:8px 2px 7px;border-radius:13px;background:#FBF6EF;
+    transition:background .18s,transform .12s;
   }
-  .col.today .bar{background:linear-gradient(180deg,#FFA155,#E8641F);}
-  .col .cv{position:absolute;top:-13px;font-size:9.5px;color:var(--ink3);font-weight:600;white-space:nowrap;}
-  .col .cl{font-size:10px;color:var(--ink3);}
-  .col.today .cl{color:var(--brand);font-weight:700;}
+  .wk-day:active{transform:scale(.97);}
+  .wk-day.today{background:#FFF3E9;box-shadow:inset 0 0 0 1.5px rgba(232,100,31,.42);}
+  .wk-day .wl{font-size:9.5px;color:var(--ink3);}
+  .wk-day .wn{font-size:13px;font-weight:800;letter-spacing:-.3px;line-height:1;}
+  .wk-day.today .wn{color:var(--brand);}
+  .wk-track{width:100%;height:44px;display:flex;align-items:flex-end;justify-content:center;}
+  .wk-bar{width:11px;border-radius:6px 6px 4px 4px;background:linear-gradient(180deg,#FFB77E,#E8641F);}
+  .wk-bar.zero{height:3px;background:#EADFD2;border-radius:3px;}
+  .wk-day .wv{font-size:8.5px;color:var(--ink3);height:11px;line-height:11px;white-space:nowrap;}
+
+  /* 月视图 */
+  .cal-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:5px;}
+  .cal-wk span{text-align:center;font-size:10px;color:var(--ink3);font-weight:600;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-cell{
+    position:relative;height:43px;border-radius:10px;background:#FBF6EF;
+    padding:5px 6px;font-size:10.5px;font-weight:700;color:var(--ink3);
+    display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+    transition:transform .12s;
+  }
+  .cal-cell.out{background:transparent;color:#D8CCBE;font-weight:600;}
+  .cal-cell.today{box-shadow:inset 0 0 0 1.5px rgba(232,100,31,.5);}
+  .cal-cell:not(.out):active{transform:scale(.95);}
+  .cal-cell .cd{line-height:1;}
+  .cal-cell .cm{font-size:8px;font-weight:600;align-self:flex-end;opacity:.85;white-space:nowrap;}
+  .cal-cell.lv1{background:#FDF0E3;color:#B47546;}
+  .cal-cell.lv2{background:#FBDCC0;color:#9C5A2C;}
+  .cal-cell.lv3{background:#F7BF93;color:#7E4519;}
+  .cal-cell.lv4{background:#EC9557;color:#4E290C;}
+  .cal-cell.lv5{background:#E8641F;color:#fff;}
+  .cal-cell.lv4 .cm,.cal-cell.lv5 .cm{opacity:.9;}
+
+  /* 年视图 */
+  .year-scroll{overflow-x:auto;overflow-y:hidden;margin:0 -5px;padding:0 5px 3px;-webkit-overflow-scrolling:touch;}
+  .year-scroll::-webkit-scrollbar{height:0;}
+  .year-inner{display:inline-flex;flex-direction:column;gap:5px;}
+  .year-months{position:relative;height:12px;}
+  .year-months span{position:absolute;top:0;font-size:9px;color:var(--ink3);white-space:nowrap;line-height:12px;}
+  .heat{display:flex;gap:3px;}
+  .heat-col{display:flex;flex-direction:column;gap:3px;}
+  .heat-cell{
+    width:11px;height:11px;border-radius:3px;background:#FBF6EF;
+    transition:transform .12s;
+  }
+  .heat-cell:active{transform:scale(.85);}
+  .heat-cell.today{box-shadow:inset 0 0 0 1px rgba(232,100,31,.85);}
+  .heat-cell.lv1{background:#FDEEDF;}
+  .heat-cell.lv2{background:#FBD7B8;}
+  .heat-cell.lv3{background:#F4AE79;}
+  .heat-cell.lv4{background:#E8792F;}
+  .heat-cell.lv5{background:#C94F13;}
+
+  .legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:9px;font-size:9.5px;color:var(--ink3);}
+  .legend i{width:10px;height:10px;border-radius:3px;display:block;border:1px solid rgba(120,90,60,.07);}
+  .cal-note{font-size:10.5px;color:var(--ink3);margin-top:11px;text-align:center;line-height:1.6;}
+  .cal-note b{color:var(--ink2);font-weight:700;}
+
+  .free-tip{font-size:10.5px;color:var(--ink3);text-align:center;margin-top:9px;}
 
   /* ===== 历史 ===== */
   .hist-card{padding-bottom:8px;}
@@ -248,6 +318,7 @@
   .rec-t .amt{font-size:14px;font-weight:700;letter-spacing:-.2px;}
   .rec-t .amt.in{color:var(--green);}
   .rec-t .amt.out{color:var(--ink);}
+  .rec-t .amt.zero{color:var(--ink3);}
   .rec-s{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:11px;color:var(--ink3);}
   .rec-s .sep{opacity:.5;}
   .del{
@@ -275,9 +346,10 @@
     background:var(--brand);color:#fff;font-size:9px;font-weight:800;
     letter-spacing:.6px;padding:2px 6px;border-radius:5px;flex:0 0 auto;
   }
+  .demo-bar span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
   .demo-bar .sp{flex:1;}
-  .demo-bar button{font-size:11.5px;font-weight:700;color:var(--brand);}
-  .demo-bar a{font-size:11.5px;color:#A0632C;text-decoration:underline;text-underline-offset:3px;}
+  .demo-bar button{font-size:11.5px;font-weight:700;color:var(--brand);white-space:nowrap;}
+  .demo-bar a{font-size:11.5px;color:#A0632C;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;}
 
   /* ===== 设置 ===== */
   .set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0 14px;}
@@ -381,6 +453,41 @@
     font-size:15px;font-weight:600;
   }
   .danger{background:linear-gradient(135deg,#F07A52,#D9532F);box-shadow:0 12px 24px -12px rgba(210,70,40,.8);}
+
+  /* ===== 确认卡片 / 结算选项 ===== */
+  .rcpt{background:#FBF4EC;border-radius:16px;padding:14px 16px;margin:6px 0 12px;}
+  .rcpt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;font-size:12.5px;color:var(--ink2);}
+  .rcpt-row b{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px;}
+  .rcpt-row b.hl{color:var(--brand);}
+  .rcpt-row b.neg{color:#C24A2C;}
+  .rcpt-note{font-size:11.5px;color:#B0653A;background:#FDF1E6;border-radius:11px;padding:9px 12px;margin:0 0 12px;line-height:1.6;}
+  .opt-list{display:flex;flex-direction:column;gap:9px;margin:4px 0 12px;}
+  .opt-card{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    padding:14px 15px;border-radius:15px;background:#FDFBF8;border:1.5px solid var(--line);
+    transition:border-color .15s,background .15s,transform .12s;
+  }
+  .opt-card:active{transform:scale(.985);}
+  .opt-card.on{border-color:var(--brand);background:var(--orange-bg);}
+  .opt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .opt-main b{font-size:14.5px;font-weight:700;color:var(--ink);}
+  .opt-main.on b{color:#B8541A;}
+  .opt-main span{font-size:11px;color:var(--ink3);line-height:1.5;}
+  .opt-badge{
+    flex:0 0 auto;font-size:9.5px;font-weight:700;color:#fff;background:var(--brand);
+    padding:2px 7px;border-radius:6px;
+  }
+  .opt-ghost{display:block;width:100%;padding:12px;font-size:12.5px;color:var(--ink3);text-align:center;}
+
+  .day-list{display:flex;flex-direction:column;}
+  .drow{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:12px;border-top:1px solid rgba(120,90,60,.07);}
+  .drow:first-child{border-top:0;}
+  .drow .dt{flex:0 0 44px;color:var(--ink3);font-size:11px;}
+  .drow .dm{flex:1;min-width:0;color:var(--ink2);}
+  .drow .da{font-weight:700;flex:0 0 auto;}
+  .drow .da.in{color:var(--green);}
+  .drow .da.out{color:var(--ink);}
+  .drow .da.zero{color:var(--ink3);}
 
   /* ===== 同步状态 ===== */
   .sync-pill{
@@ -539,17 +646,30 @@
       <div class="it"><span class="k">已扣</span><span class="v" id="runCost">¥0.00</span></div>
     </div>
     <button class="stop-btn" id="stopBtn">提前结束</button>
+    <p class="free-tip" id="freeTip" hidden></p>
   </section>
 
   <!-- ===== 统计 ===== -->
   <section class="card">
-    <div class="stats-row">
-      <div class="stat"><span class="v" id="statTime">0<span class="u">分</span></span><span class="l">累计烘干</span></div>
-      <div class="stat"><span class="v" id="statCount">0<span class="u">次</span></span><span class="l">烘干次数</span></div>
-      <div class="stat"><span class="v" id="statCost">¥0</span><span class="l">累计花费</span></div>
+    <div class="stats-head">
+      <div class="stat-seg" id="statSeg">
+        <button data-v="week">周</button>
+        <button data-v="month">月</button>
+        <button data-v="year">年</button>
+      </div>
+      <div class="range">
+        <button class="nav" id="statPrev" aria-label="上一周期">‹</button>
+        <b id="statRange">本周</b>
+        <button class="nav" id="statNext" aria-label="下一周期">›</button>
+      </div>
     </div>
-    <div class="chart-head"><span>最近 7 天</span><em>单位：分钟</em></div>
-    <div class="chart" id="chart"></div>
+    <div class="stats-row">
+      <div class="stat"><span class="v" id="statTime">0<span class="u">分</span></span><span class="l" id="statTimeL">本周烘干</span></div>
+      <div class="stat"><span class="v" id="statCount">0<span class="u">次</span></span><span class="l" id="statCountL">本周次数</span></div>
+      <div class="stat"><span class="v" id="statCost">¥0</span><span class="l" id="statCostL">本周花费</span></div>
+    </div>
+    <div id="calArea"></div>
+    <div class="cal-note" id="calNote"></div>
   </section>
 
   <!-- ===== 历史 ===== -->
@@ -610,6 +730,7 @@
   var GIST_DESC = 'dryer-tracker-data';
   var GIST_FILE = 'dryer-data.json';
   var STD = [30, 60, 120, 180];   // 预设时长（分钟）
+  var FREE_SEC = 180;             // 开始后 3 分钟内结束可选择不计费
   var CIRC = 2 * Math.PI * 86;    // 圆环周长
 
   var $ = function(s, el){ return (el || document).querySelector(s); };
@@ -1037,6 +1158,27 @@
     return parseInt(p[1], 10) + ' 月 ' + parseInt(p[2], 10) + ' 日';
   }
 
+  /* 日历用日期工具（本地时区，按自然日） */
+  function dayStart(ts){
+    var d = new Date(ts);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+  function dayAdd(ts, n){
+    var d = new Date(ts);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime();
+  }
+  function weekStart(ts){
+    var d = new Date(dayStart(ts));
+    return dayAdd(d.getTime(), -((d.getDay() + 6) % 7));   // 周一为一周开始
+  }
+  function fmtMD(ts){
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '.' + d.getDate();
+  }
+  function weekdayCN(ts){
+    return '日一二三四五六'.charAt(new Date(ts).getDay());
+  }
+
   function balance(){
     var sum = 0;
     state.records.forEach(function(r){
@@ -1057,6 +1199,7 @@
     var sum = 0;
     state.records.forEach(function(r){
       if(r.type !== 'dry') return;
+      if(r.status === 'void') return;
       if(r.status === 'running') sum += (Date.now() - r.ts) / 60000;
       else sum += (r.usedMin || 0);
     });
@@ -1163,55 +1306,273 @@
     $('#remain').textContent = fmtHMS(left);
     var ratio = Math.max(0, Math.min(1, left / total));
     $('#ringBar').style.strokeDashoffset = (CIRC * (1 - ratio)).toFixed(2);
+
+    var free = FREE_SEC - (now - rec.ts) / 1000;
+    if(free > 0){
+      $('#freeTip').hidden = false;
+      $('#freeTip').textContent = FREE_SEC / 60 + ' 分钟内结束可不计费 · 还剩 ' + fmtHMS(free * 1000);
+    }else{
+      $('#freeTip').hidden = true;
+    }
   }
 
   /* ================= 渲染：统计 ================= */
-  function renderStats(){
-    var mins = totalMinutes();
-    var hours = mins / 60;
-    if(hours >= 1){
-      $('#statTime').innerHTML = (Math.round(hours * 10) / 10) + '<span class="u">小时</span>';
-    }else{
-      $('#statTime').innerHTML = Math.round(mins) + '<span class="u">分钟</span>';
-    }
-    var count = 0, cost = 0;
-    state.records.forEach(function(r){
-      if(r.type === 'dry'){ count++; cost += r.cost; }
-    });
-    $('#statCount').innerHTML = count + '<span class="u">次</span>';
-    $('#statCost').textContent = '¥' + (Math.round(cost * 100) / 100).toFixed(2);
-    renderChart();
+  var statView = localStorage.getItem('dryer-statview') || 'week';
+  var statOff = { week: 0, month: 0, year: 0 };
+  var yearScroll = null;   // 年视图横向滚动位置（null = 默认滚到最近）
+
+  function statMin(r){
+    if(r.status === 'void') return 0;
+    if(r.status === 'running') return Math.max(0, (Date.now() - r.ts) / 60000);
+    return (r.usedMin || r.minutes || 0);
   }
 
-  function renderChart(){
-    var days = [];
-    var base = new Date();
-    for(var i = 6; i >= 0; i--){
-      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
-      days.push({ key: dayKey(d.getTime()), label: '日一二三四五六'.charAt(d.getDay()), min: 0 });
+  function statPeriod(){
+    var now = Date.now();
+    if(statView === 'week'){
+      var s = dayAdd(weekStart(now), statOff.week * 7);
+      var e = dayAdd(s, 7);
+      return { s: s, e: e, label: statOff.week === 0 ? '本周' : fmtMD(s) + ' – ' + fmtMD(dayAdd(e, -1)) };
     }
+    if(statView === 'month'){
+      var d = new Date(now);
+      var sd = new Date(d.getFullYear(), d.getMonth() + statOff.month, 1);
+      return { s: sd.getTime(), e: new Date(sd.getFullYear(), sd.getMonth() + 1, 1).getTime(), label: sd.getFullYear() + ' 年 ' + (sd.getMonth() + 1) + ' 月' };
+    }
+    var yy = new Date(now).getFullYear() + statOff.year;
+    return { s: new Date(yy, 0, 1).getTime(), e: new Date(yy + 1, 0, 1).getTime(), label: yy + ' 年' };
+  }
+
+  function levelOf(min, max){
+    if(!(min > 0)) return 0;
+    if(max <= 0) return 1;
+    return Math.min(5, Math.max(1, Math.ceil(min / max * 5)));
+  }
+
+  function shortMin(min){
+    if(!(min >= 1)) return '';
+    if(min >= 60) return (Math.round(min / 6) / 10) + 'h';
+    return Math.round(min) + 'm';
+  }
+
+  function renderStats(){
+    var p = statPeriod();
+    var segs = $('#statSeg').children;
+    for(var i = 0; i < segs.length; i++){
+      segs[i].className = (segs[i].getAttribute('data-v') === statView) ? 'on' : '';
+    }
+    $('#statRange').textContent = p.label;
+    $('#statNext').disabled = (statOff[statView] >= 0);
+
+    var min = 0, count = 0, cost = 0, days = {};
     state.records.forEach(function(r){
-      if(r.type !== 'dry') return;
+      if(r.type !== 'dry' || r.status === 'void') return;
+      if(r.ts < p.s || r.ts >= p.e) return;
+      var m = statMin(r);
+      min += m;
+      cost += (r.cost || 0);
+      count++;
       var k = dayKey(r.ts);
-      var idx = -1;
-      for(var i = 0; i < days.length; i++){ if(days[i].key === k){ idx = i; break; } }
-      if(idx < 0) return;
-      var used = (r.status === 'running') ? (Date.now() - r.ts) / 60000 : (r.usedMin || r.minutes);
-      days[idx].min += used;
+      days[k] = (days[k] || 0) + m;
     });
+
+    var hours = min / 60;
+    $('#statTime').innerHTML = (hours >= 1 ? (Math.round(hours * 10) / 10) : Math.round(min)) + '<span class="u">' + (hours >= 1 ? '小时' : '分钟') + '</span>';
+    $('#statCount').innerHTML = count + '<span class="u">次</span>';
+    $('#statCost').textContent = money(cost);
+    var unit = statView === 'week' ? '本周' : statView === 'month' ? '本月' : '本年';
+    $('#statTimeL').textContent = unit + '烘干';
+    $('#statCountL').textContent = unit + '次数';
+    $('#statCostL').textContent = unit + '花费';
+
+    if(statView === 'week') renderWeek(p, days);
+    else if(statView === 'month') renderMonth(p, days);
+    else renderYear(p, days);
+  }
+
+  function renderWeek(p, days){
+    var now = Date.now();
     var max = 1;
-    days.forEach(function(d){ if(d.min > max) max = d.min; });
-    var html = '';
-    days.forEach(function(d, i){
-      var h = Math.max(4, Math.round(d.min / max * 62));
-      var isToday = (i === days.length - 1);
-      html += '<div class="col' + (isToday ? ' today' : '') + '">' +
-                '<span class="cv">' + (Math.round(d.min) >= 1 ? Math.round(d.min) : '') + '</span>' +
-                '<div class="bar" style="height:' + h + 'px"></div>' +
-                '<span class="cl">' + (isToday ? '今天' : d.label) + '</span>' +
-              '</div>';
+    var list = [];
+    for(var i = 0; i < 7; i++){
+      var ts = dayAdd(p.s, i);
+      list.push({ ts: ts, key: dayKey(ts), min: days[dayKey(ts)] || 0 });
+      if(list[i].min > max) max = list[i].min;
+    }
+    var html = '<div class="wk">';
+    list.forEach(function(d){
+      var today = (dayKey(now) === d.key);
+      var h = d.min > 0 ? Math.max(6, Math.round(d.min / max * 44)) : 0;
+      html += '<button class="wk-day' + (today ? ' today' : '') + '" data-day="' + d.key + '">' +
+                '<span class="wl">' + weekdayCN(d.ts) + '</span>' +
+                '<span class="wn">' + new Date(d.ts).getDate() + '</span>' +
+                '<span class="wk-track"><i class="wk-bar' + (d.min > 0 ? '' : ' zero') + '"' +
+                  (d.min > 0 ? ' style="height:' + h + 'px"' : '') + '></i></span>' +
+                '<span class="wv">' + shortMin(d.min) + '</span>' +
+              '</button>';
     });
-    $('#chart').innerHTML = html;
+    html += '</div>';
+    $('#calArea').innerHTML = html;
+
+    var used = 0;
+    list.forEach(function(d){ if(d.min > 0) used++; });
+    $('#calNote').innerHTML = used
+      ? '这周 <b>' + used + '</b> 天用过烘干机 · 日均 <b>' + Math.round(minutesOf(list) / used) + '</b> 分钟'
+      : '这周还没用过烘干机';
+  }
+
+  function minutesOf(list){
+    var s = 0;
+    list.forEach(function(d){ s += d.min; });
+    return s;
+  }
+
+  function renderMonth(p, days){
+    var first = new Date(p.s);
+    var lead = (first.getDay() + 6) % 7;
+    var daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    var cells = Math.ceil((lead + daysInMonth) / 7) * 7;
+    var max = 1;
+    Object.keys(days).forEach(function(k){ if(days[k] > max) max = days[k]; });
+
+    var html = '<div class="cal-wk">' + ['一', '二', '三', '四', '五', '六', '日'].map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div><div class="cal-grid">';
+    for(var i = 0; i < cells; i++){
+      var dnum = i - lead + 1;
+      var ts = new Date(first.getFullYear(), first.getMonth(), dnum).getTime();
+      var out = (dnum < 1 || dnum > daysInMonth);
+      var key = dayKey(ts);
+      var m = days[key] || 0;
+      var lv = out ? 0 : levelOf(m, max);
+      var today = (!out && key === dayKey(Date.now()));
+      var cost = dayCost(key);
+      var costTxt = (m > 0 && cost > 0) ? '¥' + cost.toFixed(1).replace(/\.0$/, '') : '';
+      html += '<button class="cal-cell' +
+                (out ? ' out' : '') + (lv ? ' lv' + lv : '') + (today ? ' today' : '') +
+                '"' + (out ? '' : ' data-day="' + key + '"') + '>' +
+                '<span class="cd">' + (out ? '' : dnum) + '</span>' +
+                '<span class="cm">' + costTxt + '</span>' +
+              '</button>';
+    }
+    html += '</div>';
+    html += '<div class="legend"><span>少</span>' +
+              '<i style="background:#FBF6EF"></i><i style="background:#FDEEDF"></i>' +
+              '<i style="background:#FBD7B8"></i><i style="background:#F4AE79"></i>' +
+              '<i style="background:#E8792F"></i><i style="background:#C94F13"></i>' +
+              '<span>多</span></div>';
+    $('#calArea').innerHTML = html;
+
+    var usedDays = Object.keys(days).length;
+    $('#calNote').innerHTML = usedDays
+      ? '本月 <b>' + usedDays + '</b> 天用过 · 共 <b>' + countOfDays(days) + '</b> 次烘干' + busiest(days)
+      : '本月还没有记录，点箭头看其他月份';
+  }
+
+  function dayCost(key){
+    var c = 0;
+    state.records.forEach(function(r){
+      if(r.type === 'dry' && r.status !== 'void' && dayKey(r.ts) === key) c += (r.cost || 0);
+    });
+    return round2(c);
+  }
+  function countOfDays(days){
+    var n = 0;
+    state.records.forEach(function(r){
+      if(r.type === 'dry' && r.status !== 'void' && days[dayKey(r.ts)] !== undefined) n++;
+    });
+    return n;
+  }
+  function busiest(days){
+    var key = '', val = 0;
+    Object.keys(days).forEach(function(k){ if(days[k] > val){ val = days[k]; key = k; } });
+    if(!key || val < 1) return '';
+    var p = key.split('-');
+    return ' · 最久 <b>' + parseInt(p[1], 10) + ' 月 ' + parseInt(p[2], 10) + ' 日</b> ' + fmtDur(val);
+  }
+
+  function renderYear(p, days){
+    var first = new Date(p.s);
+    var last = new Date(p.e - 86400000);
+    var gridStart = weekStart(first.getTime());
+    var gridEnd = dayAdd(weekStart(last.getTime()), 6);
+    var cols = Math.round((gridEnd - gridStart) / 86400000 / 7) + 1;
+    var max = 1;
+    Object.keys(days).forEach(function(k){ if(days[k] > max) max = days[k]; });
+    var todayKey = dayKey(Date.now());
+
+    // 月份标签按周列精确对齐
+    var months = '';
+    for(var m = 0; m < 12; m++){
+      var ms = new Date(first.getFullYear(), m, 1).getTime();
+      var colF = (weekStart(ms) - gridStart) / 86400000 / 7;
+      var nextF = (m === 11) ? cols : (weekStart(new Date(first.getFullYear(), m + 1, 1).getTime()) - gridStart) / 86400000 / 7;
+      if(nextF - colF < 0.6) continue;
+      months += '<span style="left:' + (colF * 14).toFixed(1) + 'px">' + (m + 1) + ' 月</span>';
+    }
+
+    var html = '<div class="year-scroll"><div class="year-inner">' +
+                 '<div class="year-months">' + months + '</div><div class="heat">';
+    for(var c = 0; c < cols; c++){
+      html += '<div class="heat-col">';
+      for(var w2 = 0; w2 < 7; w2++){
+        var ts = dayAdd(gridStart, c * 7 + w2);
+        var outside = (ts < p.s || ts >= p.e);
+        var key = dayKey(ts);
+        var m2 = days[key] || 0;
+        var lv = outside ? 0 : levelOf(m2, max);
+        html += '<div class="heat-cell' + (outside ? '' : (lv ? ' lv' + lv : '') ) + (key === todayKey && !outside ? ' today' : '') + '"' +
+                  (outside ? '' : ' data-day="' + key + '"') +
+                  ' style="' + (outside ? 'visibility:hidden;' : '') + '"></div>';
+      }
+      html += '</div>';
+    }
+    html += '</div></div></div>';
+    html += '<div class="legend"><span>少</span>' +
+              '<i style="background:#FDEEDF"></i><i style="background:#FBD7B8"></i>' +
+              '<i style="background:#F4AE79"></i><i style="background:#E8792F"></i>' +
+              '<i style="background:#C94F13"></i><span>多</span></div>';
+    $('#calArea').innerHTML = html;
+
+    var usedDays = Object.keys(days).length;
+    $('#calNote').innerHTML = usedDays
+      ? '今年 <b>' + usedDays + '</b> 天用过 · 共 <b>' + countOfDays(days) + '</b> 次烘干' + busiest(days)
+      : '今年还没有记录';
+
+    // 保留横向滚动位置，首次进入默认看最近的月份
+    var sc = $('#calArea .year-scroll');
+    if(sc){
+      sc.scrollLeft = (yearScroll === null) ? sc.scrollWidth : Math.min(yearScroll, sc.scrollWidth);
+    }
+  }
+
+  function openDaySheet(key){
+    var recs = state.records.filter(function(r){ return dayKey(r.ts) === key; })
+                           .sort(function(a, b){ return a.ts - b.ts; });
+    var p = key.split('-');
+    var y = parseInt(p[0], 10), mo = parseInt(p[1], 10), dd = parseInt(p[2], 10);
+    var ts = new Date(y, mo - 1, dd).getTime();
+    var min = 0, cost = 0, cnt = 0;
+    recs.forEach(function(r){
+      if(r.type === 'dry' && r.status !== 'void'){ min += statMin(r); cost += (r.cost || 0); cnt++; }
+    });
+
+    var html = '<div class="sheet-head"><h3>' + mo + ' 月 ' + dd + ' 日 · 周' + weekdayCN(ts) + '</h3><button class="x" data-close>✕</button></div>' +
+      '<p class="sheet-sub">' + (cnt ? '烘干 ' + cnt + ' 次 · ' + fmtDur(min) + ' · ' + money(cost) : '这天没有烘干记录') + '</p>';
+
+    if(recs.length){
+      html += '<div class="day-list">';
+      recs.forEach(function(r){
+        var isTop = r.type === 'topup';
+        html += '<div class="drow">' +
+                  '<span class="dt">' + clock(r.ts) + '</span>' +
+                  '<span class="dm">' + (isTop ? '充值电费' : (r.status === 'void' ? '烘干 ' + fmtDur(r.usedMin || 0) + ' · 未计费' : '烘干 ' + fmtDur(r.usedMin || r.minutes))) + '</span>' +
+                  '<span class="da ' + (isTop ? 'in' : (r.status === 'void' ? 'zero' : 'out')) + '">' +
+                    (isTop ? '+' + money(r.amount) : (r.status === 'void' ? '¥0.00' : '−' + money(r.cost))) + '</span>' +
+                '</div>';
+      });
+      html += '</div>';
+    }
+
+    openSheet(html);
   }
 
   /* ================= 渲染：历史 ================= */
@@ -1256,11 +1617,17 @@
           name = '烘干 ' + usedTxt;
           tag = '<span class="tag">提前结束</span>';
           sub = '<span>计划 ' + fmtDur(r.minutes) + '</span>';
+        }else if(r.status === 'void'){
+          name = '烘干 ' + usedTxt;
+          tag = '<span class="tag">未计费</span>';
+          sub = '<span>计划 ' + fmtDur(r.minutes) + '</span>';
         }else{
           name = '烘干 ' + fmtDur(r.usedMin || r.minutes);
           sub = '<span>已完成</span>';
         }
-        amt = '<span class="amt out">−' + money(r.cost) + '</span>';
+        amt = (r.status === 'void')
+          ? '<span class="amt zero">¥0.00</span>'
+          : '<span class="amt out">−' + money(r.cost) + '</span>';
       }
       html += '<div class="rec" data-id="' + r.id + '">' +
                 '<div class="rec-ic ' + (isTop ? 'topup' : 'dry') + '">' + (isTop ? '↓' : '↑') + '</div>' +
@@ -1320,6 +1687,7 @@
   }
 
   function finishRec(rec, mode){
+    if(rec.status !== 'running') return;
     var now = Date.now();
     if(mode === 'done'){
       rec.status = 'done';
@@ -1342,10 +1710,102 @@
   function stopDry(){
     var rec = activeRec();
     if(!rec) return;
+    var sec = (Date.now() - rec.ts) / 1000;
+    if(sec <= FREE_SEC){
+      openStopSheet(rec);
+      return;
+    }
     confirmSheet('提前结束烘干？', '按实际使用时间结算，未用完的费用会退回余额。', '结束并结算', function(){
+      if(rec.status !== 'running'){ toast('这次烘干已经结束了'); return; }
       finishRec(rec, 'stop');
       toast('已结束 · 实际 ' + fmtDur(rec.usedMin) + '，扣费 ' + money(rec.cost));
     });
+  }
+
+  function openStopSheet(rec){
+    var sec = (Date.now() - rec.ts) / 1000;
+    var usedMin = Math.max(1, Math.ceil(sec / 60));
+    var est = costOf(usedMin);
+    var leftMin = Math.max(1, Math.ceil((FREE_SEC - sec) / 60));
+    var html = '<div class="sheet-head"><h3>结束这次烘干？</h3><button class="x" data-close>✕</button></div>' +
+      '<p class="sheet-sub">刚用了 ' + fmtDur(usedMin) + '，还在 ' + FREE_SEC / 60 + ' 分钟免费窗口内（还剩约 ' + leftMin + ' 分钟），可以不计费退出。</p>' +
+      '<div class="opt-list">' +
+        '<button class="opt-card on" id="optFree">' +
+          '<span class="opt-main on"><b>不计费退出</b><span>扣的 ' + money(rec.cost) + ' 全额退回余额，记录标记为未计费</span></span>' +
+          '<span class="opt-badge">推荐</span>' +
+        '</button>' +
+        '<button class="opt-card" id="optBill">' +
+          '<span class="opt-main"><b>按实际用时计费</b><span>烘干 ' + usedMin + ' 分钟 · 扣费 ' + money(est) + '，余额退回 ' + money(rec.cost - est) + '</span></span>' +
+        '</button>' +
+      '</div>' +
+      '<button class="opt-ghost" data-close>继续烘干，不结束</button>';
+
+    openSheet(html, function(root){
+      root.querySelector('#optFree').addEventListener('click', function(){
+        closeSheet();
+        var over = (Date.now() - rec.ts) / 1000;
+        if(rec.status !== 'running'){
+          toast('这次烘干已经结束了');
+          renderAll();
+          return;
+        }
+        if(over > FREE_SEC + 30){
+          finishRec(rec, 'stop');
+          toast('已超过 ' + FREE_SEC / 60 + ' 分钟，按实际用时结算 · ' + fmtDur(rec.usedMin) + '，扣费 ' + money(rec.cost));
+          return;
+        }
+        voidRec(rec);
+      });
+      root.querySelector('#optBill').addEventListener('click', function(){
+        closeSheet();
+        if(rec.status !== 'running'){ toast('这次烘干已经结束了'); renderAll(); return; }
+        finishRec(rec, 'stop');
+        toast('已结束 · 实际 ' + fmtDur(rec.usedMin) + '，扣费 ' + money(rec.cost));
+      });
+    });
+  }
+
+  function voidRec(rec){
+    if(rec.status !== 'running'){ toast('这次烘干已经结束了'); return; }
+    var now = Date.now();
+    rec.status = 'void';
+    rec.usedMin = Math.max(1, Math.ceil((now - rec.ts) / 60000));
+    rec.cost = 0;
+    rec.endedAt = now;
+    rec.rev = now;
+    save();
+    renderAll();
+    toast('已退出 · 本次不计费，费用已退回');
+  }
+
+  /* 开始前的二次确认 */
+  function openStartSheet(){
+    var mins = state.selected;
+    var cost = costOf(mins);
+    var bal = balance();
+    var after = round2(bal - cost);
+    var short = after < -0.001;
+    openSheet(
+      '<div class="sheet-head"><h3>确认开始烘干</h3><button class="x" data-close>✕</button></div>' +
+      '<div class="rcpt">' +
+        '<div class="rcpt-row"><span>烘干时长</span><b>' + fmtDur(mins) + '</b></div>' +
+        '<div class="rcpt-row"><span>本次费用</span><b class="hl">' + money(cost) + '</b></div>' +
+        '<div class="rcpt-row"><span>余额</span><b class="' + (short ? 'neg' : '') + '">' + money(bal) + ' → ' + money(after) + '</b></div>' +
+      '</div>' +
+      (short
+        ? '<p class="rcpt-note">余额不足，本次会新增欠费 ' + money(cost - Math.max(0, bal)) + '，下次充值自动抵扣。</p>'
+        : '<p class="sheet-sub" style="margin-top:0">开始后立即扣费，提前结束按实际用时结算。</p>') +
+      '<div class="sheet-actions">' +
+        '<button class="btn-ghost" data-close>取消</button>' +
+        '<button class="primary" id="stOk"><span>确认开始</span></button>' +
+      '</div>',
+      function(root){
+        root.querySelector('#stOk').addEventListener('click', function(){
+          closeSheet();
+          startDry(mins);
+        });
+      }
+    );
   }
 
   function addTopup(amount){
@@ -1761,17 +2221,35 @@
       var ts = Math.round(now - dayAgo * DAY);
       return { id: uid(), type: 'dry', ts: ts, minutes: mins, usedMin: mins, cost: costOf(mins), status: 'done', endAt: ts + mins * 60000, endedAt: ts + mins * 60000, rev: ts };
     }
-    state.records = [
-      topup(6.8, 10),
-      dry(6.1, 90),
-      dry(5.2, 120),
-      dry(4.1, 180),
-      dry(3.3, 150),
-      dry(2.4, 240),
-      dry(1.6, 150),
-      dry(0.8, 300),
-      dry(0.12, 240)
+    // 半年左右的示例记录，让周/月/年三种视图都有内容
+    var plan = [
+      [165, 120], [161, 90], [157, 180], [152, 60], [148, 150], [143, 240],
+      [139, 120], [134, 90], [130, 180], [126, 120], [121, 60], [117, 150],
+      [112, 240], [108, 90], [104, 180], [99, 120], [95, 60], [91, 150],
+      [86, 120], [82, 180], [78, 90], [73, 240], [69, 120], [65, 150],
+      [60, 60], [56, 180], [52, 90], [47, 120], [43, 150], [39, 240],
+      [34, 90], [30, 180], [26, 120], [21, 150], [17, 90], [13, 180],
+      [9, 120], [6, 150], [4, 240], [2, 180], [0.35, 150]
     ];
+    var recs = [], bal = 0, tops = [];
+    plan.forEach(function(it){
+      if(bal < 4){
+        var t = topup(it[0] + 0.4, 15);
+        recs.push(t); tops.push(t); bal += 15;
+      }
+      var r = dry(it[0], it[1]);
+      recs.push(r);
+      bal = round2(bal - r.cost);
+    });
+    // 把最后一次充值微调，让演示余额停在 −2.25（展示欠费状态）
+    if(tops.length){
+      var last = tops[tops.length - 1];
+      var fixed = round2(last.amount - (bal + 2.25));
+      if(fixed > 0){
+        last.amount = fixed;
+      }
+    }
+    state.records = recs;
     state.customDur = [];
     state.selected = 60;
     state.deleted = {};
@@ -1824,20 +2302,11 @@
       if(activeRec()) return;
       var cost = costOf(state.selected);
       var bal = balance();
-      if(bal + 0.001 < cost){
-        if(!state.credit){
-          openTopupSheet(Math.max(1, Math.ceil(cost - bal)));
-          return;
-        }
-        confirmSheet(
-          '余额不足，赊账烘干？',
-          '本次将新增欠费 ' + money(cost - Math.max(0, bal)) + '，下次充值时自动抵扣。',
-          '继续烘干',
-          function(){ startDry(state.selected); }
-        );
+      if(bal + 0.001 < cost && !state.credit){
+        openTopupSheet(Math.max(1, Math.ceil(cost - bal)));
         return;
       }
-      startDry(state.selected);
+      openStartSheet();
     });
     $('#stopBtn').addEventListener('click', stopDry);
     $('#backfillBtn').addEventListener('click', openBackfillSheet);
@@ -1850,6 +2319,37 @@
     });
     $('#resetBtn').addEventListener('click', resetAll);
     $('#settingsBtn').addEventListener('click', openSettings);
+
+    // 统计视图切换与日历导航
+    Array.prototype.forEach.call($('#statSeg').children, function(btn){
+      btn.addEventListener('click', function(){
+        var v = btn.getAttribute('data-v');
+        if(v === statView) return;
+        statView = v;
+        localStorage.setItem('dryer-statview', v);
+        renderStats();
+      });
+    });
+    $('#statPrev').addEventListener('click', function(){
+      statOff[statView]--;
+      if(statView === 'year') yearScroll = null;
+      renderStats();
+    });
+    $('#statNext').addEventListener('click', function(){
+      if(statOff[statView] < 0){
+        statOff[statView]++;
+        if(statView === 'year') yearScroll = null;
+        renderStats();
+      }
+    });
+    $('#calArea').addEventListener('scroll', function(e){
+      var el = e.target;
+      if(el && el.classList && el.classList.contains('year-scroll')) yearScroll = el.scrollLeft;
+    }, true);
+    $('#calArea').addEventListener('click', function(e){
+      var el = e.target.closest ? e.target.closest('[data-day]') : null;
+      if(el) openDaySheet(el.getAttribute('data-day'));
+    });
     $('#syncPill').addEventListener('click', function(){
       if(DEMO){ toast('演示模式不联网，数据只存在本机'); return; }
       if(token) openAccount();
