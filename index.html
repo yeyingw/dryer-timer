@@ -49,10 +49,21 @@
     margin:0 auto;
     padding:22px 18px calc(30px + env(safe-area-inset-bottom));
   }
+  .board, .col-left, .col-right{display:contents;}
 
   /* ===== 顶部 ===== */
   .top{padding:6px 4px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
   .top-main{min-width:0;}
+  .top-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto;margin-top:3px;}
+  .gh-link{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:6px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);
+    color:var(--ink2);text-decoration:none;font-size:11px;font-weight:600;
+    box-shadow:0 4px 12px -9px rgba(96,62,32,.5);transition:.2s;
+  }
+  .gh-link svg{width:14px;height:14px;flex:0 0 14px;}
+  .gh-link:hover{color:var(--ink);border-color:rgba(120,90,60,.24);transform:translateY(-1px);}
+  .gh-text{display:none;}
   .brand{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
   .brand i{
     width:7px;height:7px;border-radius:50%;background:var(--brand);
@@ -539,6 +550,12 @@
     display:block;margin:12px auto 0;font-size:12px;font-weight:600;color:var(--brand);
     text-decoration:underline;text-underline-offset:3px;
   }
+  .gate-git{
+    display:inline-flex;align-items:center;gap:5px;margin-top:14px;
+    font-size:11.5px;color:var(--ink3);text-decoration:none;
+  }
+  .gate-git svg{width:13px;height:13px;}
+  .gate-git:hover{color:var(--ink2);}
 
   /* ===== 账号面板 ===== */
   .acct{display:flex;align-items:center;gap:12px;padding:14px 0 16px;}
@@ -560,6 +577,66 @@
     .bal .num{font-size:38px;}
     .ring-wrap{width:190px;height:190px;}
     .ring-text .time{font-size:27px;}
+  }
+
+  /* ===== 桌面宽屏：左右两栏 ===== */
+  @media (min-width: 880px){
+    .app{max-width:1200px;padding:28px 30px 46px;}
+    .top{padding:4px 6px 24px;align-items:center;}
+    .top h1{font-size:33px;letter-spacing:.2px;}
+    .top p{margin-top:7px;font-size:13.5px;}
+    .brand{margin-bottom:9px;}
+    .brand span{font-size:12px;letter-spacing:2.8px;}
+    .top-actions{gap:9px;margin-top:0;}
+    .gh-link{padding:7px 12px;font-size:11.5px;}
+    .gh-link svg{width:15px;height:15px;flex:0 0 15px;}
+    .gh-text{display:inline;}
+
+    .board{display:flex;align-items:flex-start;gap:24px;}
+    .col-left{display:flex;flex-direction:column;gap:16px;flex:0 0 344px;min-width:0;}
+    .col-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;}
+    .col-left > *, .col-right > *{margin-bottom:0;}
+
+    .hero{padding:22px 22px 20px;border-radius:24px;}
+    .hero-head > span{font-size:12.5px;}
+    .bal{margin:12px 0 6px;}
+    .bal .num{font-size:48px;}
+    .bal .cur{font-size:21px;}
+    .bal-foot{font-size:12.5px;}
+
+    .card{padding:22px;}
+    .stats-head{margin-bottom:18px;}
+    .stat .v{font-size:21px;}
+    .stats-row{margin-bottom:20px;}
+
+    .cal-cell{height:56px;border-radius:12px;padding:7px 9px;font-size:11.5px;}
+    .cal-cell .cm{font-size:8.5px;}
+    .cal-wk span{font-size:10.5px;}
+    .wk-day{padding:10px 3px 9px;border-radius:14px;}
+    .wk-day .wn{font-size:14px;}
+    .wk-track{height:64px;}
+    .wk-bar{width:14px;}
+    .wk-day .wv{font-size:9px;}
+    .legend{margin-top:12px;font-size:10px;}
+    .cal-note{font-size:11px;margin-top:13px;}
+
+    .ring-wrap{width:238px;height:238px;margin:10px auto 6px;}
+    .ring-text .time{font-size:35px;}
+    .run-foot{padding:14px 4px 2px;}
+    .stop-btn{margin-top:14px;}
+
+    .hist-card{padding-bottom:12px;}
+    .rec{padding:11px 2px;}
+    .rec-t .name{font-size:14.5px;}
+    .rec-t .amt{font-size:14.5px;}
+    .rec-s{font-size:11.5px;}
+    .foot{margin-top:6px;}
+
+    /* 宽屏下年热力图更紧凑，配合 13px 列宽可整年放下 */
+    .heat-cell{width:10px;height:10px;border-radius:2px;}
+    .year-scroll::-webkit-scrollbar{height:6px;}
+    .year-scroll::-webkit-scrollbar-thumb{background:rgba(140,110,80,.22);border-radius:3px;}
+    .year-scroll::-webkit-scrollbar-track{background:transparent;}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important;transition:none !important;}
@@ -585,10 +662,19 @@
       <h1>烘干计时</h1>
       <p id="tagline">0.5 元 / 度 · 1000W · 1 小时约 0.5 元</p>
     </div>
-    <button class="sync-pill" id="syncPill" aria-label="账号与同步">
-      <i></i><span id="syncText">本机</span>
-    </button>
+    <div class="top-actions">
+      <a class="gh-link" href="https://github.com/yeyingw/dryer-timer" target="_blank" rel="noopener" aria-label="打开 GitHub 仓库" title="GitHub 仓库">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="gh-text">GitHub</span>
+      </a>
+      <button class="sync-pill" id="syncPill" aria-label="账号与同步">
+        <i></i><span id="syncText">本机</span>
+      </button>
+    </div>
   </header>
+
+  <div class="board">
+  <div class="col-left">
 
   <!-- ===== 余额 ===== -->
   <section class="hero" id="hero">
@@ -649,8 +735,11 @@
     <p class="free-tip" id="freeTip" hidden></p>
   </section>
 
+  </div><!-- /col-left -->
+  <div class="col-right">
+
   <!-- ===== 统计 ===== -->
-  <section class="card">
+  <section class="card stats-card">
     <div class="stats-head">
       <div class="stat-seg" id="statSeg">
         <button data-v="week">周</button>
@@ -684,6 +773,9 @@
     <div id="history"></div>
   </section>
 
+  </div><!-- /col-right -->
+  </div><!-- /board -->
+
   <footer class="foot">
     <div>电费 0.5 元/度 · 烘干机 1000W · 记录同步到私有 Gist</div>
     <div class="links">
@@ -710,6 +802,10 @@
     <p class="gate-help">令牌只需 <b>gist</b> 权限：GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token，勾选 gist 即可。令牌只保存在本机浏览器，不会写进网页。</p>
     <button class="gate-skip" id="skipBtn">先不登录，仅本机使用</button>
     <a class="gate-demo" href="./demo.html">查看演示（无需令牌）</a>
+    <a class="gate-git" href="https://github.com/yeyingw/dryer-timer" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub 仓库
+    </a>
   </div>
 </div>
 
@@ -1499,14 +1595,15 @@
     Object.keys(days).forEach(function(k){ if(days[k] > max) max = days[k]; });
     var todayKey = dayKey(Date.now());
 
-    // 月份标签按周列精确对齐
+    // 月份标签按周列精确对齐（宽屏列宽 13px，手机 14px）
+    var pitch = (window.matchMedia && window.matchMedia('(min-width: 880px)').matches) ? 13 : 14;
     var months = '';
     for(var m = 0; m < 12; m++){
       var ms = new Date(first.getFullYear(), m, 1).getTime();
       var colF = (weekStart(ms) - gridStart) / 86400000 / 7;
       var nextF = (m === 11) ? cols : (weekStart(new Date(first.getFullYear(), m + 1, 1).getTime()) - gridStart) / 86400000 / 7;
       if(nextF - colF < 0.6) continue;
-      months += '<span style="left:' + (colF * 14).toFixed(1) + 'px">' + (m + 1) + ' 月</span>';
+      months += '<span style="left:' + (colF * pitch).toFixed(1) + 'px">' + (m + 1) + ' 月</span>';
     }
 
     var html = '<div class="year-scroll"><div class="year-inner">' +
@@ -2346,6 +2443,16 @@
       var el = e.target;
       if(el && el.classList && el.classList.contains('year-scroll')) yearScroll = el.scrollLeft;
     }, true);
+
+    // 窗口尺寸跨断点时重排统计
+    var resizeTimer = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function(){
+        yearScroll = null;
+        renderStats();
+      }, 220);
+    });
     $('#calArea').addEventListener('click', function(e){
       var el = e.target.closest ? e.target.closest('[data-day]') : null;
       if(el) openDaySheet(el.getAttribute('data-day'));
